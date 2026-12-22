@@ -24,7 +24,7 @@ test.afterEach(() => { expect(errors, 'unexpected console or page errors').toEqu
 
 const storage = (page, suffix) => page.evaluate(k => localStorage.getItem(k), prefix + suffix);
 async function localReady(page) {
-  await expect(page.locator('#offline-status')).toContainText('התחנה מוכנה');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await expect(page.locator('#topics button').first()).toBeAttached();
 }
 async function layout(page) {
@@ -90,7 +90,10 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
       expect(box?.width, selector).toBeGreaterThanOrEqual(44);
       expect(box?.height, selector).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.locator('.offline-start')).toContainText('אין קליטה?');
+    if (await page.locator('#offline-status').getAttribute('hidden') !== null) {
+      await expect(page.locator('.offline-start')).toHaveCount(0);
+      await expect(page.locator('main')).not.toContainText(/אין קליטה|בלי קליטה|מצב טיסה/);
+    }
     await expect(page.locator('.value-options label').first().locator('.choice-state')).toBeVisible();
     await expect(page.locator('#staff-hint')).toContainText('לחיצה ארוכה');
     await page.locator('#start-task').click();
@@ -106,7 +109,7 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
     await expect(page.locator('#try-ai')).toBeHidden();
     await page.locator('#advanced summary').click();
     await expect(page.locator('#try-ai')).toBeVisible();
-    await expect(page.locator('#model-note')).toContainText('Wi-Fi');
+    await expect(page.locator('#model-note')).toContainText('120 עד 400');
     await page.locator('#advanced summary').click();
   }
   await page.getByRole('button', {name: 'פתחו את שאלת השיח'}).click();
@@ -131,6 +134,7 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   await page.locator('#finish-button').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
   await layout(page); await axe(page);
+  if (await page.locator('#offline-status').getAttribute('hidden') !== null) await expect(page.locator('#pass')).not.toContainText(/אין קליטה|בלי קליטה|מצב טיסה/);
   await expect(page.locator('#pass a')).toHaveAttribute('href', '../nitzanim-race-04-external-wall/');
   await expect(page.locator('#route-count')).toHaveText('2 מתוך 6 הושלמו');
   expect(await storage(page, key)).toBe(saved);
