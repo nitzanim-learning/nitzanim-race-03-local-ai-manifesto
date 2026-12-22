@@ -69,11 +69,30 @@
   var reverseIndex=Math.floor(Math.random()*reverseCases.length), reverseTried=false;
   var reverseForm=by('reverse-form'), reverseFeedback=by('reverse-feedback');
   function showCase(){by('reverse-sample').textContent=reverseCases[reverseIndex].quote;}
+  var advanced=by('advanced'), compareInstruction=by('compare-instruction'), compareJump=by('compare-jump');
   function checkButtons(){
-    by('finish-button').disabled=!edition||!reverseTried||!by('confirm').checked;
-    by('save-button').disabled=!edition||!by('confirm-again').checked;
-    by('reverse-required').hidden=reverseTried;
+    var confirmed=by('confirm').checked, confirmedAgain=by('confirm-again').checked;
+    var mayFinish=edition&&reverseTried&&confirmed, maySave=edition&&confirmedAgain;
+    by('finish-button').disabled=!mayFinish;
+    by('save-button').disabled=!maySave;
+    var required=by('reverse-required');
+    if(by('save-required')){
+      by('save-required').hidden=!!maySave;
+      required.hidden=!!mayFinish;
+      required.textContent=!reverseTried&&!confirmed?'כדי לפתוח מעבר: בדקו ניחוש אחד ב״פרומפט הפוך״ וסמנו שקראתן ושוחחתן.':
+        !reverseTried?'כדי לפתוח מעבר, בדקו ניחוש אחד ב״פרומפט הפוך״.':'כדי לפתוח מעבר, סמנו שקראתן ושוחחתן.';
+    }else required.hidden=reverseTried;
   }
+  if(compareJump)compareJump.addEventListener('click',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    e.preventDefault();by('builder-options').open=true;by('tone').focus();
+  });
+  var guessNote=by('guess-required');
+  if(guessNote)reverseForm.addEventListener('change',function(){
+    var missing=[['tone','טון'],['value','ערך'],['audience','קהל']].filter(function(pair){return !by('reverse-'+pair[0]).value;}).map(function(pair){return pair[1];});
+    guessNote.hidden=!missing.length;
+    guessNote.textContent=missing.length?'כדי לבדוק, בחרו '+join(missing)+'.':'';
+  });
   reverseForm.addEventListener('submit',function(e){
     e.preventDefault();if(!edition)return;
     var q=reverseCases[reverseIndex], answers=[['tone',tones,'טון'],['value',values,'ערך'],['audience',audiences,'קהל']], matches=0;
@@ -120,7 +139,11 @@
   }
   function chooseTopic(id){
     topic=id;
-    by('topics').querySelectorAll('button').forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.topic===id));});
+    by('topics').querySelectorAll('button').forEach(function(button){
+      var selected=button.dataset.topic===id;
+      button.setAttribute('aria-pressed',String(selected));
+      var state=button.querySelector('.choice-state');if(state)state.hidden=!selected;
+    });
     var selected=topicLabels[id];
     by('scenario').hidden=!selected;
     by('scenario').textContent=selected?selected.scenario:'';
@@ -137,6 +160,7 @@
         if(!p||!known(topicActions,p.id)||typeof p.title!=='string'||typeof p.scenario!=='string'||typeof p.challenge!=='string')return;
         topicLabels[p.id]=p;
         var b=document.createElement('button');b.className='topic';b.type='button';b.dataset.topic=p.id;b.textContent=p.title;
+        if(advanced){var state=document.createElement('small');state.className='choice-state';state.textContent='נבחר';state.hidden=true;state.setAttribute('aria-hidden','true');b.appendChild(state);}
         b.addEventListener('click',function(){chooseTopic(topic===p.id?'':p.id);changed();});by('topics').appendChild(b);
       });
       if(typeof content.reflection==='string')by('reflection').textContent=content.reflection;
@@ -152,8 +176,9 @@
     var s=settings();
     by('result-tags').textContent=tones[s.tone].label+' / '+s.values.map(function(key){return values[key].label;}).join(' · ');
     by('statement').textContent=edition.text;v5.printPoster(edition.poster,animated);by('export-status').textContent='';
-    v5.compare(beforeText,edition.text);by('reverse').hidden=false;checkButtons();
-    by('results').hidden=false;model.hidden=!canEnhance();by('model-note').hidden=model.hidden;syncFinal();
+    v5.compare(beforeText,edition.text);if(compareInstruction)compareInstruction.hidden=!by('comparison').hidden;
+    by('reverse').hidden=false;checkButtons();
+    by('results').hidden=false;model.hidden=!canEnhance();by('model-note').hidden=model.hidden;if(advanced)advanced.hidden=model.hidden;syncFinal();
     if(focus)by('results-title').focus();
   }
   function finish(alreadyOpen){
