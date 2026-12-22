@@ -24,4 +24,4 @@ GitHub Pages נפרס אוטומטית מ-`main`. לבדיקה: `npm ci`, `npm r
 
 בבקשות משיכה מצורף ארכיון תצוגה מקדימה כ-artifact לריצת ה-Actions, בלי לפרוס על כתובת התחנה. לפרסום גרסה מתייגים `v4.x.y` אחרי בדיקה; תהליך ה-Release מצרף את האתר כארכיון ומפיק הערות גרסה.
 
-רעיונות לדילמות: [Girls Who Code](https://girlswhocode.com/), [QueenB](https://www.queenb.org.il/), [UN Women](https://www.unwomen.org/). הטקסטים והאיור נכתבו לתחנה זו.
+רעיונות לדילמות: [Girls Who Code](https://girlswhocode.com/), [QueenB](https://www.queenb.org.il/), [UN Women: נערות בחינוך ובטכנולוגיה](https://data.unwomen.org/features/leaving-no-girl-behind-education). הטקסטים והאיור נכתבו לתחנה זו.
