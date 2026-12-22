@@ -106,6 +106,7 @@ input:checked + span .choice-state,.topic[aria-pressed="true"] .choice-state:not
 .topic[aria-pressed="true"] .choice-state {color:#fff;}
 .privacy-note {font-size:1rem;color:#3f315a;margin:.65rem 0;}
 .compare-instruction {margin:.85rem 0;line-height:1.45;padding:.4rem .8rem;border-inline-start:4px solid #634baf;background:#fcfaff;}
+.compare-instruction p {margin:.35rem 0 0;}
 .compare-jump-link {display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px;color:#4634a8;font-weight:800;padding-inline:.2rem;text-underline-offset:.14em;}
 .compare-jump-link:focus-visible {outline:3px solid var(--focus);outline-offset:2px;}
 .gate-note,#reverse-required {color:#473460;font-weight:700;}
