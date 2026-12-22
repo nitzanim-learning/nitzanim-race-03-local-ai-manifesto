@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir site
           cp index.html press.css press.js sw.js FONT-LICENSES.txt site/
-          cp -r js site/js
+          cp -r js data site/
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: site
