@@ -89,7 +89,7 @@
   });
   var guessNote=by('guess-required');
   if(guessNote)reverseForm.addEventListener('change',function(){
-    var missing=[['tone','טון'],['value','ערך'],['audience','קהל']].filter(function(pair){return !by('reverse-'+pair[0]).value;}).map(function(pair){return pair[1];});
+    var missing=[['tone','סגנון'],['value','ערך'],['audience','קהל']].filter(function(pair){return !by('reverse-'+pair[0]).value;}).map(function(pair){return pair[1];});
     guessNote.hidden=!missing.length;
     guessNote.textContent=missing.length?'כדי לבדוק, בחרו '+join(missing)+'.':'';
   });
@@ -102,7 +102,7 @@
       if(value===q[pair[0]])matches++;
       var li=document.createElement('li');li.textContent=pair[2]+': '+pair[1][q[pair[0]]].label+(value===q[pair[0]]?' (כמו שבחרתן)':'');list.appendChild(li);
     });
-    heading.textContent=matches===3?'פענחתן את שלוש הבחירות.':'זיהיתן '+matches+' מתוך 3 בחירות. ככה נבנתה הדוגמה:';
+    heading.textContent=matches===3?'שלב 3 הושלם. פענחתן את כל הבחירות.':'שלב 3 הושלם. זיהיתן '+matches+' מתוך 3 בחירות. כך נכתבה הדוגמה:';
     hint.textContent='חזרו לטקסט: איזו מילה עזרה לכן לנחש? יכול להיות יותר מפרומפט אחד שיוצר ניסוח דומה.';
     reverseFeedback.replaceChildren(heading,list,hint);reverseTried=true;checkButtons();store();
   });
@@ -260,7 +260,7 @@
     beforeText=safeComparison(stored.beforeText);lastText=safeComparison(stored.lastText);
     if(Number.isInteger(stored.reverseIndex)&&reverseCases[stored.reverseIndex])reverseIndex=stored.reverseIndex;
     reverseTried=stored.reverseTried===true;
-    if(reverseTried)reverseFeedback.textContent='כבר בדקתן ניחוש במכשיר הזה. אפשר לנסות שוב או להמשיך לשיח.';
+    if(reverseTried)reverseFeedback.textContent='שלב 3 הושלם. אפשר לנחש שוב או להמשיך לשלב 4: שוחחו על המשפט שבחרתן.';
     showCase();
     var prior=stored.edition;
     if(settings().values.length&&prior&&typeof prior.text==='string'&&prior.text.length<=800&&typeof prior.poster==='string'&&prior.poster.length<=100&&['','webgpu','wasm'].includes(prior.device)&&!engine.issue(prior.text)){
