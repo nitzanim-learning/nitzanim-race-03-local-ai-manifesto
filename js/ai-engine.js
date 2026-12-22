@@ -44,8 +44,11 @@
   var workerURL=typeof document!=='undefined'&&document.currentScript?new URL('./model-worker.js',document.currentScript.src).href:'';
   function attempt(device,text,onStage,signal){return new Promise(function(resolve){if(!root.Worker||!workerURL||signal.aborted){resolve(null);return;}var worker,timer;function finish(x){clearTimeout(timer);if(worker)worker.terminate();signal.removeEventListener('abort',abort);resolve(x);}function abort(){finish(null);}try{worker=new Worker(workerURL,{type:'module'});}catch(e){finish(null);return;}
     timer=setTimeout(abort,25000);signal.addEventListener('abort',abort,{once:true});worker.onmessage=function(ev){var d=ev.data;if(d.kind==='phase'){onStage(device,d.phase);return;}finish(d.kind==='done'?summarize(d.value,text):null);};worker.onerror=function(e){e.preventDefault();finish(null);};worker.onmessageerror=abort;worker.postMessage({device:device,lines:sentences(text)});});}
+  var inFlightKey='nitzanim_v1_station03_gpu_in_flight';
+  function gpuInFlight(){try{return root.sessionStorage.getItem(inFlightKey)==='1';}catch(e){return false;}}
+  function flagGPU(active){try{if(active)root.sessionStorage.setItem(inFlightKey,'1');else root.sessionStorage.removeItem(inFlightKey);}catch(e){/* storage optional */}}
   async function enhance(text,onStage,signal){if(!root.navigator||!root.WebAssembly||signal.aborted)return null;
-    if(root.navigator.gpu && (!root.navigator.deviceMemory||root.navigator.deviceMemory>=6)){var gpu=await attempt('webgpu',text,onStage,signal);if(gpu)return {edition:gpu,device:'webgpu'};}
+    if(root.navigator.gpu && !gpuInFlight() && (!root.navigator.deviceMemory||root.navigator.deviceMemory>=6)){flagGPU(true);try{var gpu=await attempt('webgpu',text,onStage,signal);if(gpu)return {edition:gpu,device:'webgpu'};}finally{flagGPU(false);}}
     if(signal.aborted)return null;var cpu=await attempt('wasm',text,onStage,signal);return cpu?{edition:cpu,device:'wasm'}:null;
   }
   root.ManifestoEngine={fast:fast,validate:validate,enhance:enhance,words:words,summarize:summarize,issue:issue};

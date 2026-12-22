@@ -16,7 +16,13 @@ self.onmessage = async ({data}) => {
   const {device, lines} = data;
   if(!Array.isArray(lines)||lines.length<2||lines.length>4||lines.some(t=>typeof t!=='string'||t.length>480))return;
   try {
-    if (device === 'webgpu' && (!navigator.gpu || !(await navigator.gpu.requestAdapter()))) { self.postMessage({kind:'unavailable'}); return; }
+    if (device === 'webgpu') {
+      const adapter=navigator.gpu && await navigator.gpu.requestAdapter();
+      const info=adapter&&adapter.info;
+      if(!adapter||adapter.isFallbackAdapter||(info&&(info.isFallbackAdapter||/swiftshader|llvmpipe|software/i.test([info.vendor,info.architecture,info.description].join(' '))))){
+        self.postMessage({kind:'unavailable'}); return;
+      }
+    }
     self.postMessage({kind:'phase',phase:'loading'});
     const {env, pipeline} = await import(LIB);
     env.allowLocalModels = false;
@@ -24,8 +30,14 @@ self.onmessage = async ({data}) => {
     if (env.backends.onnx && env.backends.onnx.wasm) env.backends.onnx.wasm.numThreads = 1;
     const model = await pipeline('feature-extraction', MODEL, {device, dtype:device==='webgpu'?'q4':'q8', revision:REV});
     self.postMessage({kind:'phase',phase:'writing'});
-    const out=await model(lines.concat([lines.join('. ')],TOPICS), {pooling:'mean',normalize:true,truncation:true});
-    const vec=out.tolist(), draft=vec[lines.length];
+    const texts=lines.concat([lines.join('. ')],TOPICS), vec=[];
+    const batch=device==='webgpu'?2:texts.length;
+    for(let i=0;i<texts.length;i+=batch){
+      const embedding=await model(texts.slice(i,i+batch),{pooling:'mean',normalize:true,truncation:true});
+      vec.push(...embedding.tolist());
+      if(typeof embedding.dispose==='function')embedding.dispose();
+    }
+    const draft=vec[lines.length];
     if(!draft||vec.length!==lines.length+1+TOPICS.length)throw new Error('Invalid embedding batch');
     const ranked=TOPICS.map((_,i)=>[i,similarity(draft,vec[lines.length+1+i])]).sort((a,b)=>b[1]-a[1]);
     if(!Number.isFinite(ranked[0][1]))throw new Error('Nonfinite embedding');
