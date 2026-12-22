@@ -135,7 +135,7 @@
   function changed(){
     stop();v5.silence();edition=null;by('results').hidden=true;model.hidden=true;by('model-note').hidden=true;
     by('values-error').hidden=true;by('draft-error').hidden=true;draft.removeAttribute('aria-invalid');
-    resetConfirmation();setMode('עיבוד מקומי מהיר','מנוע העברית המהיר עובד גם בלי קליטה.');preview();store();
+    resetConfirmation();setMode('עיבוד מקומי מהיר','מנוע העברית המהיר יוצר את הטקסט במכשיר שלכן.');preview();store();
   }
   function chooseTopic(id){
     topic=id;
@@ -225,7 +225,7 @@
     },controller.signal,modelCache).then(function(answer){
       if(job!==controller)return;
       job=null;model.textContent=modelText;
-      if(!answer){if(edition.device)setMode('AI מקומי','המודל לא היה זמין שוב. הגרסה שכבר יצרתן נשארה.');else fastMode(navigator.onLine?'המודל המקומי לא זמין כרגע. המניפסט המהיר נשאר, ואפשר להמשיך כרגיל.':'המודל לא נמצא במטמון. מנוע העברית המהיר עובד גם בלי קליטה.');return;}
+      if(!answer){if(edition.device)setMode('AI מקומי','המודל לא היה זמין שוב. הגרסה שכבר יצרתן נשארה.');else fastMode('המודל המקומי לא זמין כרגע. המניפסט המהיר נשאר, ואפשר להמשיך כרגיל.');return;}
       modelCache=answer.device;gate.set('model_ready',modelCache);
       var text=answer.edition.statement.replace(/!\.(?=\s|$)/g,'!');
       setEdition({text:withIdea(text,s.draft),poster:answer.edition.poster,device:answer.device});
@@ -269,14 +269,5 @@
     }
   }
   restore();preview();loadPrompts();
-  var offline=by('offline-status');
-  function paperFallback(){offline.textContent='רענון בלי קליטה אינו זמין כרגע. אם האתר לא נפתח, כתבו את הכרזה על נייר ופנו למדריכה.';}
-  if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').then(function(registration){
-      function ready(){if(registration.active&&registration.active.state==='activated'&&navigator.serviceWorker.controller)offline.textContent='התחנה מוכנה לרענון בלי קליטה, כל עוד הדפדפן שומר את מטמון האתר.';}
-      if(registration.installing)registration.installing.addEventListener('statechange',function(event){if(event.target.state==='redundant'&&!registration.active)paperFallback();else ready();});
-      navigator.serviceWorker.addEventListener('controllerchange',ready);
-      ready();
-    }).catch(paperFallback);
-  }else paperFallback();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(function(){/* Cache setup does not affect the workshop. */});
 })();
