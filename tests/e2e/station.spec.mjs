@@ -25,7 +25,7 @@ test.afterEach(() => { expect(errors, 'unexpected console or page errors').toEqu
 const storage = (page, suffix) => page.evaluate(k => localStorage.getItem(k), prefix + suffix);
 async function localReady(page) {
   await expect(page.locator('#offline-status')).toContainText('התחנה מוכנה');
-  await expect(page.locator('#topics')).toBeVisible();
+  await expect(page.locator('#topics button').first()).toBeAttached();
 }
 async function layout(page) {
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -51,10 +51,15 @@ async function reverse(page) {
   await page.getByRole('button', {name:'בדקו את הניחוש'}).click();
   await expect(page.locator('#reverse-feedback')).toContainText('יותר מפרומפט אחד');
 }
+async function openBuilder(page) {
+  const details = page.locator('#builder-options');
+  if (await details.count() && await details.getAttribute('open') === null) await details.locator('summary').click();
+}
 async function generate(page) {
+  await openBuilder(page);
   await page.locator('#tone').selectOption('bold');
   await page.locator('#audience').selectOption('staff');
-  await page.getByLabel('יצירתיות', {exact: true}).check();
+  await page.getByRole('checkbox', {name: 'יצירתיות', exact: true}).check();
   await page.locator('#topics button').first().click();
   await page.locator('#draft').fill(idea);
   await expect(page.locator('#prompt-preview')).toContainText(idea);
@@ -75,14 +80,35 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   await layout(page);
   await expect(page.locator('#route-count')).toHaveText('1 מתוך 6 הושלמו');
   await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'false');
+  await axe(page);
+  if (process.env.CAPTURE) await page.screenshot({path: `/downloads/station03-${info.project.name}.png`});
   await page.locator('#sound-toggle').click();
   await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'false');
-  await axe(page);
-  if (process.env.CAPTURE) await page.screenshot({path: `/downloads/station03-${info.project.name}.png`, fullPage: true});
+  if (await page.locator('#start-task').count()) {
+    for (const selector of ['#staff-trigger','#start-task','.value-options label','#builder-options summary','#draft-form button[type="submit"]']) {
+      const box = await page.locator(selector).first().boundingBox();
+      expect(box?.width, selector).toBeGreaterThanOrEqual(44);
+      expect(box?.height, selector).toBeGreaterThanOrEqual(44);
+    }
+    await expect(page.locator('.offline-start')).toContainText('אין קליטה?');
+    await expect(page.locator('.value-options label').first().locator('.choice-state')).toBeVisible();
+    await expect(page.locator('#staff-hint')).toContainText('לחיצה ארוכה');
+    await page.locator('#start-task').click();
+    await expect(page.locator('#desk-title')).toBeFocused();
+  }
+  const wasOpen = await page.locator('#route').getAttribute('open') !== null;
   await page.locator('#route summary').click();
-  await expect(page.locator('#route')).not.toHaveAttribute('open');
+  if (wasOpen) await expect(page.locator('#route')).not.toHaveAttribute('open');
+  else await expect(page.locator('#route')).toHaveAttribute('open', '');
   await page.locator('#route summary').click();
   await generate(page);
+  if (await page.locator('#advanced').count()) {
+    await expect(page.locator('#try-ai')).toBeHidden();
+    await page.locator('#advanced summary').click();
+    await expect(page.locator('#try-ai')).toBeVisible();
+    await expect(page.locator('#model-note')).toContainText('Wi-Fi');
+    await page.locator('#advanced summary').click();
+  }
   await page.getByRole('button', {name: 'פתחו את שאלת השיח'}).click();
   const dialog = page.getByRole('dialog', {name: 'רגע של שיח בקבוצה'});
   await expect(dialog).toContainText(await page.locator('#reflection').textContent());
@@ -97,10 +123,14 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   const saved = await page.locator('#statement').textContent();
   expect(await storage(page, key)).toBeNull();
   await page.locator('#confirm').check();
-  if (await page.locator('#reverse').count()) await expect(page.locator('#finish-button')).toBeDisabled();
+  if (await page.locator('#reverse').count()) {
+    await expect(page.locator('#finish-button')).toBeDisabled();
+    await expect(page.locator('#reverse-required')).toContainText('בדקו ניחוש אחד');
+  }
   await reverse(page);
   await page.locator('#finish-button').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
+  await layout(page); await axe(page);
   await expect(page.locator('#pass a')).toHaveAttribute('href', '../nitzanim-race-04-external-wall/');
   await expect(page.locator('#route-count')).toHaveText('2 מתוך 6 הושלמו');
   expect(await storage(page, key)).toBe(saved);
@@ -112,10 +142,11 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   expect(requests.some(r => r.includes(idea) || r.includes(encodeURIComponent(idea)))).toBe(false);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#topics')).toBeVisible();
+  await expect(page.locator('#topics button').first()).toBeAttached();
   await expect(page.locator('#draft')).toHaveValue(idea);
   await expect(page.locator('#statement')).toHaveText(saved);
   await expect(page.locator('#pass-code')).toBeVisible();
+  await openBuilder(page);
   await page.locator('#tone').selectOption('inspiring');
   await page.getByRole('button', {name: /צרו מניפסט/}).click();
   await expect(page.locator('#statement')).toContainText('שינוי גדול מתחיל');
@@ -184,6 +215,11 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(page.locator('#race-timer')).toBeHidden();
   await page.getByRole('button',{name:/צרו מניפסט/}).click();
   const before = await page.locator('#statement').textContent();
+  if (await page.locator('#compare-jump').count()) {
+    await expect(page.locator('#compare-instruction')).toBeVisible();
+    await page.locator('#compare-jump').click();
+    await expect(page.locator('#tone')).toBeFocused();
+  }
   await page.locator('#tone').selectOption('bold');
   await page.getByRole('button',{name:/צרו מניפסט/}).click();
   await expect(page.locator('#comparison')).toBeVisible();
