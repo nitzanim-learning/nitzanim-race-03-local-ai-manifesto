@@ -1,0 +1,27 @@
+name: Station 03 Release
+on:
+  push:
+    tags: ['v4.*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Publish checked release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          tar -C site -czf station03.tar.gz .
+          gh release create "$RELEASE_TAG" station03.tar.gz --verify-tag --generate-notes
