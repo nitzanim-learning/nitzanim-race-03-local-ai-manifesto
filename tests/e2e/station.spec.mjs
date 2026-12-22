@@ -8,10 +8,15 @@ const key = 'station03_manifesto';
 const complete = 'station03_complete';
 const base = process.env.LIVE_URL || '/';
 const facilitatorPin = process.env.STATION_TEST_PIN || String(2900 + 12);
-let errors;
+let errors, posts;
 
 test.beforeEach(async ({page}) => {
-  errors = [];
+  errors = []; posts = [];
+  // Synthetic responses only: running against LIVE_URL never creates a test row.
+  await page.route('**/rest/v1/race_progress**', async route => {
+    if (route.request().method() === 'POST') { posts.push(route.request().postDataJSON()); await route.fulfill({status:201}); return; }
+    await route.fulfill({json:Array.from({length:7},(_,i)=>({id:i+1,team_name:'קבוצת דוגמה',station:i===6?3:i+1}))});
+  });
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   page.on('pageerror', error => errors.push(error.message));
 });
@@ -36,6 +41,15 @@ async function openGate(page) {
   await page.keyboard.down('Space');
   await expect(page.getByRole('dialog', {name: 'מעבר למדריכה'})).toBeVisible({timeout: 3500});
   await page.keyboard.up('Space');
+}
+async function reverse(page) {
+  if (!(await page.locator('#reverse').count())) return;
+  await expect(page.locator('#reverse')).toBeVisible();
+  await page.locator('#reverse-tone').selectOption('inspiring');
+  await page.locator('#reverse-value').selectOption('creativity');
+  await page.locator('#reverse-audience').selectOption('staff');
+  await page.getByRole('button', {name:'בדקו את הניחוש'}).click();
+  await expect(page.locator('#reverse-feedback')).toContainText('יותר מפרומפט אחד');
 }
 async function generate(page) {
   await page.locator('#tone').selectOption('bold');
@@ -83,12 +97,15 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   const saved = await page.locator('#statement').textContent();
   expect(await storage(page, key)).toBeNull();
   await page.locator('#confirm').check();
+  if (await page.locator('#reverse').count()) await expect(page.locator('#finish-button')).toBeDisabled();
+  await reverse(page);
   await page.locator('#finish-button').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
   await expect(page.locator('#pass a')).toHaveAttribute('href', '../nitzanim-race-04-external-wall/');
   await expect(page.locator('#route-count')).toHaveText('2 מתוך 6 הושלמו');
   expect(await storage(page, key)).toBe(saved);
   expect(await storage(page, complete)).toBe('true');
+  if (await page.locator('#reverse').count()) await expect.poll(() => posts).toEqual([{team_name:'צוות בדיקה',station:3}]);
   expect(await storage(page, 'station02_complete')).toBe('true');
   expect(await storage(page, 'team_name')).toBe('צוות בדיקה');
   expect(await storage(page, 'start_time')).toBe('1780000000000');
@@ -116,7 +133,7 @@ test('facilitator hold, wrong PIN, focus management, successful early unlock doe
   await expect(pin).toBeFocused();
   await axe(page);
   await pin.fill('9999');
-  await page.getByRole('button', {name:'הצגת קוד'}).click();
+  await page.locator('#staff-form button[type=submit]').click();
   await expect(page.locator('#staff-error')).toBeVisible();
   if (process.env.CAPTURE) await page.screenshot({path: `/downloads/station03-gate-${info.project.name}.png`});
   expect(await storage(page, complete)).toBeNull();
@@ -124,14 +141,89 @@ test('facilitator hold, wrong PIN, focus management, successful early unlock doe
   await expect(page.locator('#staff-trigger')).toBeFocused();
   await openGate(page);
   await pin.fill(facilitatorPin);
-  await page.getByRole('button', {name:'הצגת קוד'}).click();
+  await page.locator('#staff-form button[type=submit]').click();
+  const v5 = await page.locator('#staff-menu').count();
+  if (v5) {
+    await expect(page.locator('#staff-menu')).toBeVisible();
+    await expect(page.locator('#pass')).toBeHidden();
+    expect(posts).toEqual([]);
+    expect(await storage(page, complete)).toBeNull();
+    await axe(page);
+    await page.locator('#staff-demo').click();
+    await expect(page.locator('#demo')).toBeVisible();
+    await page.locator('[data-demo-stage="finish"]').click();
+    await expect(page.locator('#demo-preview')).toContainText('שום דבר לא נרשם');
+    await axe(page);
+    expect(posts).toEqual([]);
+    expect(await storage(page, complete)).toBeNull();
+    expect(await storage(page, key)).toBeNull();
+    await page.locator('#demo-exit').click();
+    await openGate(page);
+    await pin.fill(facilitatorPin);
+    await page.locator('#staff-form button[type=submit]').click();
+    await page.locator('#staff-release').click();
+    await expect.poll(() => posts).toEqual([{team_name:'קבוצה',station:3}]);
+  }
   await expect(page.locator('#staff')).toBeHidden();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
-  expect(await storage(page, complete)).toBeNull();
+  expect(await storage(page, complete)).toBe(v5 ? 'true' : null);
   expect(await storage(page, key)).toBeNull();
   await generate(page);
   await page.locator('#confirm-again').check();
   await page.locator('#save-button').click();
   expect(await storage(page, complete)).toBe('true');
   expect(await storage(page, key)).toContain(idea);
+});
+
+
+test('V5 compares versions, restores them offline, offers a bonus, and skips trivia to the unchanged route', async ({page, context}, info) => {
+  await page.goto(base);
+  test.skip(!(await page.locator('#compare-range').count()), 'V5 integration does not activate until the shell changes');
+  await localReady(page);
+  await expect(page.locator('#global-finish')).toHaveText('קבוצה אחת כבר סיימה את המרוץ');
+  await expect(page.locator('#race-timer')).toBeHidden();
+  await page.getByRole('button',{name:/צרו מניפסט/}).click();
+  const before = await page.locator('#statement').textContent();
+  await page.locator('#tone').selectOption('bold');
+  await page.getByRole('button',{name:/צרו מניפסט/}).click();
+  await expect(page.locator('#comparison')).toBeVisible();
+  await expect(page.locator('#compare-before-visual')).toHaveText(before);
+  const slider = page.locator('#compare-range');
+  await slider.focus(); await page.keyboard.press('End');
+  await expect(slider).toHaveAttribute('aria-valuetext','אחרי בלבד');
+  await slider.fill('50');
+  await page.getByText('קראו כל גרסה במלואה').click();
+  await expect(page.locator('#compare-before')).toHaveText(before);
+  await page.getByText('קראו כל גרסה במלואה').click();
+  await reverse(page);
+  await axe(page); await layout(page);
+  if (process.env.CAPTURE) {
+    await page.locator('#comparison').screenshot({path:`/downloads/station03-v5-compare-${info.project.name}.png`});
+    await page.locator('#reverse').screenshot({path:`/downloads/station03-v5-reverse-${info.project.name}.png`});
+  }
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('#comparison')).toBeVisible();
+  await expect(page.locator('#compare-before-visual')).toHaveText(before);
+  await expect(page.locator('#global-finish')).toBeHidden();
+  await page.locator('#confirm').check();
+  await page.locator('#finish-button').click();
+  await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
+  expect(posts).toEqual([]);
+  await expect(page.locator('.letter-seal')).toHaveText('צ');
+  await page.locator('.bonus summary').click();
+  await page.locator('#bonus-roll').click();
+  const first = await page.locator('#bonus-style').textContent();
+  await page.locator('#bonus-roll').click();
+  await expect(page.locator('#bonus-style')).not.toHaveText(first);
+  if (process.env.CAPTURE) await page.locator('#pass').screenshot({path:`/downloads/station03-v5-pass-${info.project.name}.png`});
+  await context.setOffline(false);
+  await page.route('**/nitzanim-race-04-external-wall/',route=>route.fulfill({body:'station04'}));
+  await page.locator('#next-station').click();
+  await expect(page.getByRole('dialog',{name:'טריוויה בעשר שניות'})).toBeVisible();
+  await axe(page);
+  await page.locator('#trivia-answers button').first().click();
+  await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
+  await page.locator('#trivia-skip').click();
+  await expect(page).toHaveURL(/nitzanim-race-04-external-wall/);
 });
