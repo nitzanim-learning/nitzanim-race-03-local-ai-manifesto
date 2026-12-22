@@ -120,3 +120,14 @@ input:checked + span .choice-state,.topic[aria-pressed="true"] .choice-state:not
   .hero {padding-block:1.1rem;}
   .staff-hint {order:5;flex:1 0 100%;max-inline-size:none;padding-block:0 .5rem;}
 }
+
+/* Keep short instructions and stacked value choices steady during first paint. */
+#draft-form #values-help {line-height:1.4;min-block-size:1.4em;}
+#draft-form .value-options label {min-block-size:3.55rem;}
+@media (max-width:420px) {
+  #draft-form #values-help, #draft-form .privacy-note {line-height:1.4;min-block-size:2.8em;}
+}
+
+#station-hint {margin-block-start:1rem;padding:.65rem .9rem;background:#fcfaff;border:1px solid #b1a1d0;border-radius:12px;}
+#station-hint > p:empty {display:none;}
+#station-hint > p {margin:.25rem 0;}
