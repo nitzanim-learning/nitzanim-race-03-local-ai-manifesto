@@ -1,6 +1,7 @@
 (function(){
   'use strict';
-  var NEXT_CODE='NIZ-3R6', STAFF_PIN='2912';
+  var NEXT_CODE='NIZ-3R6';
+  var validation=0;
   var prefix='nitzanim_v1_station03_', memory=Object.create(null);
   function get(key){try{return localStorage.getItem(prefix+key)||memory[key]||'';}catch(e){return memory[key]||'';}}
   function set(key,value){memory[key]=value;try{if(value==='')localStorage.removeItem(prefix+key);else localStorage.setItem(prefix+key,value);}catch(e){/* current page still usable */}}
@@ -8,11 +9,11 @@
   var ui=window.StationV4, v5=window.StationV5, logo=by('staff-trigger'), overlay=by('staff'), box=by('staff-pin'), error=by('staff-error'), close=by('staff-close'), form=by('staff-form'), behind=document.querySelectorAll('body > header, body > main, body > footer'), timer=0, x=0, y=0, backdropDown=false;
   var menu=by('staff-menu'), menuClose=by('staff-menu-close');
   function cancel(){clearTimeout(timer);timer=0;}
-  function open(){cancel();backdropDown=false;menu.hidden=true;form.hidden=false;overlay.setAttribute('aria-labelledby','staff-title');box.value='';error.hidden=true;overlay.hidden=false;behind.forEach(function(element){element.setAttribute('inert','');});box.removeAttribute('aria-invalid');box.focus();}
+  function open(){cancel();validation++;backdropDown=false;menu.hidden=true;form.hidden=false;overlay.setAttribute('aria-labelledby','staff-title');box.value='';error.hidden=true;overlay.hidden=false;behind.forEach(function(element){element.setAttribute('inert','');});box.removeAttribute('aria-invalid');box.focus();}
   function dismiss(){overlay.hidden=true;behind.forEach(function(element){element.removeAttribute('inert');});logo.focus();}
   function show(focus){by('pass').hidden=false;by('pass-code').textContent=NEXT_CODE;by('finish').hidden=true;if(focus){by('pass-title').focus();by('pass').scrollIntoView({block:'center',behavior:'instant'});}}
   function complete(){set('pass','1');document.dispatchEvent(new Event('station03:pass'));ui.reveal(by('pass'),function(){show(true);});}
-  function markComplete(){var first=!['true','1'].includes(get('complete'));set('complete','true');ui.progress();if(first){ui.beep('finish');ui.celebrate();v5.complete();}}
+  function markComplete(){var first=!['true','1'].includes(get('complete'));set('complete','true');by('practice-03').hidden=false;ui.progress();if(first){ui.beep('finish');ui.celebrate();v5.complete();}}
   function start(ev){if(ev.type==='pointerdown' && ev.button!==0)return;cancel();x=ev.clientX;y=ev.clientY;timer=setTimeout(open,1500);}
   logo.addEventListener('pointerdown',start);logo.setAttribute('aria-haspopup','dialog');logo.addEventListener('keydown',function(e){if(![' ','Enter'].includes(e.key))return;e.preventDefault();if(!e.repeat)open();});logo.addEventListener('contextmenu',function(e){e.preventDefault();});logo.addEventListener('pointermove',function(e){if(Math.abs(x-e.clientX)>10||Math.abs(y-e.clientY)>10)cancel();});['pointerleave','pointercancel','pointerup','keyup','blur'].forEach(function(e){logo.addEventListener(e,cancel);});
   if(!window.PointerEvent){logo.addEventListener('touchstart',start,{passive:true});['touchend','touchcancel','touchmove'].forEach(function(e){logo.addEventListener(e,cancel,{passive:true});});logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',cancel);}
@@ -34,12 +35,16 @@
     if(document.documentElement.hasAttribute('data-demo'))return;
     dismiss();complete();markComplete();ui.announce('המעבר אושר לקבוצה.');
   });
-  form.addEventListener('submit',function(e){
+  form.addEventListener('submit',async function(e){
     e.preventDefault();var value=box.value.trim().replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;});
-    if(value!==STAFF_PIN){error.textContent='הקוד לא תואם. בדקו את כרטיס המדריכה ונסו שוב.';error.hidden=false;box.setAttribute('aria-invalid','true');box.focus();return;}
+    var attempt=++validation,input=box.value,valid=false;
+    try {valid=await window.RaceAssist?.verifyLocalPin(value);} catch { /* Fail closed if local verification is unavailable. */ }
+    if(overlay.hidden||form.hidden||validation!==attempt||box.value!==input)return;
+    if(!valid){error.textContent='הקוד לא תואם. בדקו את כרטיס המדריכה ונסו שוב.';error.hidden=false;box.setAttribute('aria-invalid','true');box.focus();return;}
     form.hidden=true;menu.hidden=false;overlay.setAttribute('aria-labelledby','staff-menu-title');by('staff-menu-title').focus();
   });
   if(get('pass')==='1')show(false);
+  by('practice-03').hidden=!['true','1'].includes(get('complete'));
   window.ManifestoGate={get:get,set:set,complete:complete,markComplete:markComplete};
 })();
 

@@ -1,5 +1,7 @@
 <!doctype html><html lang="he" dir="rtl" data-station="03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4f1ff"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%234634a8'/%3E%3Cpath d='M24 2 L29 19 L46 24 L29 29 L24 46 L19 29 L2 24 L19 19Z' fill='%23fff'/%3E%3C/svg%3E"><title>מכבש המניפסטים של ניצנים</title>
 <link rel="stylesheet" href="./css/race-assist.css">
+<link rel="stylesheet" href="./css/race-practice.css">
+<script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script><link rel="stylesheet" href="./press.css"><link rel="stylesheet" href="./js/prompt-builder.css"><link rel="stylesheet" href="./css/tokens.css"><link rel="stylesheet" href="./css/v4.css"><link rel="stylesheet" href="./css/v5.css"><script defer src="./js/v4.js"></script><script defer src="./js/ai-engine-v4.js"></script><script defer src="./js/experience-v5.js"></script><script defer src="./js/station-v5.js"></script>
 <style>
   .race-finish-link {
@@ -128,6 +130,17 @@
 </section>
 <section class="pass" id="pass" aria-labelledby="pass-title" hidden><div class="nitzi-finish"><img src="./css/nitzi-v5.svg" width="66" height="66" alt=""><p class="tag">הושלם</p></div><h2 id="pass-title" tabindex="-1">סיימתן</h2><div class="pass-items"><div><h3>הראו למדריכה</h3><p>זה קוד המעבר:</p><strong class="code" id="pass-code" dir="ltr"></strong></div>
 <div><h3>שמרו את האות לסוף</h3><div class="letter-hint"><span>זו האות הסודית, לא קוד המעבר.</span><span class="letter-seal" aria-label="אות נסתרת: צ">צ</span></div></div></div><a class="primary" id="next-station" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
+
+<details class="race-practice" id="practice-03" data-station-practice="3" hidden>
+  <summary>בונוס לתרגול בלבד (רשות): הנחיה שאפשר לבדוק</summary>
+  <div class="race-practice-body">
+    <p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p>
+    <p>התחילו מהמשפט העמום ״כתבי הודעה טובה לבית הספר״. הפכו אותו להנחיה ברורה שאפשר לבדוק בלי להפעיל מודל.</p>
+    <dl class="race-practice-items"><div><dt>למי?</dt><dd>בחרו קהל אחד, למשל תלמידות כיתה ז׳.</dd></div><div><dt>מה צריך לצאת?</dt><dd>בחרו מגבלה מדידה, למשל לכלול שעת התחלה או לכתוב בדיוק שני משפטים.</dd></div></dl>
+    <p>אמרו את ההנחיה בקול ובקשו מאחת המשתתפות להסביר איך תדע אם הפלט עומד בה.</p>
+    <button type="button" data-practice-skip>סגרו את התרגול</button>
+  </div>
+</details>
 <details class="bonus"><summary>עוד: אתגר בונוס</summary><div><h3>ערבבו את הסגנון</h3><p>אותו מסר, סגנון אחר לגמרי. שלפו הוראה, המציאו בקול משפט אחד, ובדקו אם הכוונה עדיין ברורה.</p><button type="button" id="bonus-roll" class="quiet">שלפו סגנון</button><p id="bonus-style" role="status"></p></div></details></section>
 <section id="demo" class="v5-card demo" aria-labelledby="demo-title" hidden><div class="demo-bar"><strong>מצב הדגמה</strong><button class="quiet" type="button" id="demo-exit">חזרו לפעילות</button></div><h2 id="demo-title" tabindex="-1">תרגול למדריכה</h2><p>זהו מסלול תרגול עם דוגמאות. שום מניפסט לא מוחלף, לא נרשמת השלמה ולא נשלח דיווח.</p><div id="demo-tabs" class="demo-tabs" aria-label="שלב להצגה"><button type="button" class="quiet" data-demo-stage="builder" aria-pressed="true">1. בניית פרומפט</button><button type="button" class="quiet" data-demo-stage="poster" aria-pressed="false">2. כרזה והשוואה</button><button type="button" class="quiet" data-demo-stage="reverse" aria-pressed="false">3. פרומפט הפוך</button><button type="button" class="quiet" data-demo-stage="finish" aria-pressed="false">4. סיום ומעבר</button></div><article id="demo-preview" class="demo-preview"></article></section>
 <section id="paper-kit" aria-labelledby="paper-title"><p>יום הנערה × ניצנים / תחנה 03</p><h1 id="paper-title">מכבש המניפסטים: מהדורת נייר</h1><p>שם הקבוצה: ____________________</p><ol><li>בחרו טון (מעורר השראה / נועז), ערך (מנהיגות / יצירתיות / סקרנות) וקהל (נערות ניצנים / חברות לכיתה / צוות בית הספר).</li><li>כתבו שלושה משפטי מניפסט: למי אתן פונות, מה חשוב לכן ומה אפשר לעשות כבר השבוע. הקיפו את המשפט לכרזה.</li><li>שנו בחירה אחת וכתבו מחדש את המשפט שבחרתן. מה השתנה?</li><li>פרומפט הפוך: ״צוות בית הספר, אנחנו דורשות לתת מקום לפתרונות שעדיין לא ניסו. אנחנו לא מחכות להזמנה!״ סמנו מה היה הטון, הערך והקהל. בדקו עם המדריכה.</li><li>שוחחו: מי יכולה לפעול, ומה יעזור לה להפוך את המילים למעשה כבר השבוע? הראו את הכרזה למדריכה כדי לקבל את קוד המעבר.</li></ol><div class="paper-lines"><p>המניפסט שלנו</p><div></div><div></div><div></div><p>לפני / אחרי</p><div></div><div></div></div></section>

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 
@@ -7,11 +8,19 @@ const idea = 'נזמין חברות לסדנת קוד ביום חמישי';
 const key = 'station03_manifesto';
 const complete = 'station03_complete';
 const base = process.env.LIVE_URL || '/';
-const facilitatorPin = process.env.STATION_TEST_PIN || String(2900 + 12);
+const facilitatorPin = '6042';
+const fixtureDigest = createHash('sha256').update(facilitatorPin).digest('hex');
 let errors, posts;
 
 test.beforeEach(async ({page}) => {
   errors = []; posts = [];
+  await page.route('**/js/race-assist.js', async route => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    const source = await response.text();
+    const body = source.replace(/(const digest = ')[a-f0-9]{64}/, `$1${fixtureDigest}`);
+    expect(response.ok() && body !== source).toBeTruthy();
+    await route.fulfill({ response, body });
+  });
   // Synthetic responses only: running against LIVE_URL never creates a test row.
   await page.route('**/rest/v1/race_progress**', async route => {
     if (route.request().method() === 'POST') { posts.push(route.request().postDataJSON()); await route.fulfill({status:201}); return; }
@@ -134,6 +143,17 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   await reverse(page);
   await page.locator('#finish-button').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
+  const practice = page.locator('[data-station-practice]');
+  const startAtCompletion = await storage(page, 'start_time');
+  await expect(practice).toBeVisible();
+  const written = posts.length;
+  await practice.locator('summary').click();
+  await expect(practice).toContainText('מגבלה מדידה');
+  await practice.locator('[data-practice-skip]').click();
+  await expect(practice).not.toHaveAttribute('open', '');
+  expect(posts).toHaveLength(written);
+  expect(await storage(page, 'start_time')).toBe(startAtCompletion);
+
   await layout(page); await axe(page);
   if (await page.locator('#offline-status').getAttribute('hidden') !== null) await expect(page.locator('#pass')).not.toContainText(/אין קליטה|בלי קליטה|מצב טיסה/);
   await expect(page.locator('#next-station')).toHaveAttribute('href', 'https://nitzanim-learning.github.io/nitzanim-race-hub/');
@@ -295,4 +315,25 @@ test('short keyboard input opens facilitator dialog and the form offers layered 
   await expect(hint.locator('[role=status]')).toContainText('רגע אמיתי');
   await hint.locator('button').click();
   await expect(hint.locator('[role=status]')).toContainText('בשבוע הבא');
+});
+
+
+test('shared facilitator PIN reveals one step without completing or saving a manifesto', async ({page}) => {
+  await page.goto(base);
+  await localReady(page);
+  await page.locator('#desk .race-assist-button').click();
+  const dialog = page.locator('.race-assist-dialog');
+  await dialog.locator('input').fill('1111');
+  await dialog.locator('button[type=submit]').click();
+  await expect(dialog.getByRole('status')).toContainText('הקוד לא מתאים');
+  await expect(page.locator('#results')).toBeHidden();
+  await dialog.locator('input').fill(facilitatorPin);
+  await dialog.locator('button[type=submit]').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#results')).toBeVisible();
+  await expect(page.locator('#pass')).toBeHidden();
+  await expect(page.locator('[data-station-practice]')).toBeHidden();
+  expect(await storage(page, complete)).toBeNull();
+  expect(await storage(page, key)).toBeNull();
+  expect(posts).toEqual([]);
 });
