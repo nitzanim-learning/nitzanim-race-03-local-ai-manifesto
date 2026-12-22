@@ -90,7 +90,6 @@ html[data-demo] #staff-release {display:none;}
 .hero .intro {margin:.25rem 0 .65rem;}
 .start-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.7rem 1rem;}
 .start-actions .primary {flex:none;}
-.offline-start {flex:1 1 19rem;max-inline-size:34rem;margin:0;font-size:1rem;color:#3f315a;}
 .station-more {margin-block:.65rem;border:1px solid #b1a1d0;border-radius:12px;padding-inline:.8rem;background:#fcfaff;}
 .station-more summary {display:list-item;padding-block:.6rem;color:#39256f;font-weight:800;cursor:pointer;}
 .station-more > p:last-child {margin-block-end:.8rem;}
