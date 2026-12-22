@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { optimize } from 'svgo';
 
 await mkdir('site', { recursive: true });
-for (const file of ['index.html', 'press.css', 'press.js', 'sw.js', 'FONT-LICENSES.txt', 'css', 'js', 'data']) {
+for (const file of ['index.html', 'press.css', 'press.js', 'sw.js', 'FONT-LICENSES.txt', 'FIRA-CODE-LICENSE.txt', 'css', 'js', 'data']) {
   await cp(file, `site/${file}`, { recursive: true });
 }
 const entry = 'site/index.html';
