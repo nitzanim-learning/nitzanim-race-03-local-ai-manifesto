@@ -29,9 +29,21 @@
   }
   function beep(kind) {
     if (muted || !context || reduced.matches || context.state !== 'running') return;
+    if (kind === 'finish') {
+      [440, 554.37, 659.25, 880].forEach(function (pitch, i) {
+        var chime = context.createOscillator(), envelope = context.createGain(), at = context.currentTime + i * .085;
+        var end = at + (i === 3 ? .2 : .13);
+        chime.type = 'sine'; chime.frequency.setValueAtTime(pitch, at);
+        envelope.gain.setValueAtTime(.001, at);
+        envelope.gain.exponentialRampToValueAtTime(.045, at + .021);
+        envelope.gain.exponentialRampToValueAtTime(.001, end - .006);
+        chime.connect(envelope); envelope.connect(context.destination); chime.start(at); chime.stop(end);
+      });
+      return;
+    }
     var note = context.createOscillator(), gain = context.createGain(), start = context.currentTime;
-    note.type = 'sine'; note.frequency.setValueAtTime(kind === 'finish' ? 523 : 440, start);
-    note.frequency.exponentialRampToValueAtTime(kind === 'finish' ? 784 : 554, start + .13);
+    note.type = 'sine'; note.frequency.setValueAtTime(440, start);
+    note.frequency.exponentialRampToValueAtTime(554, start + .13);
     gain.gain.setValueAtTime(.001, start);
     gain.gain.exponentialRampToValueAtTime(.05, start + .025);
     gain.gain.exponentialRampToValueAtTime(.001, start + .18);

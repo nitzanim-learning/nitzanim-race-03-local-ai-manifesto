@@ -13,8 +13,8 @@
   function show(focus){by('pass').hidden=false;by('pass-code').textContent=NEXT_CODE;by('finish').hidden=true;if(focus){by('pass-title').focus();by('pass').scrollIntoView({block:'center',behavior:'instant'});}}
   function complete(){set('pass','1');document.dispatchEvent(new Event('station03:pass'));ui.reveal(by('pass'),function(){show(true);});}
   function markComplete(){var first=!['true','1'].includes(get('complete'));set('complete','true');ui.progress();if(first){ui.beep('finish');ui.celebrate();v5.complete();}}
-  function start(ev){if(ev.type==='pointerdown' && ev.button!==0 || ev.type==='keydown' && (ev.repeat||![' ','Enter'].includes(ev.key)))return;cancel();x=ev.clientX;y=ev.clientY;timer=setTimeout(open,1500);}
-  logo.addEventListener('pointerdown',start);logo.addEventListener('keydown',start);logo.addEventListener('contextmenu',function(e){e.preventDefault();});logo.addEventListener('pointermove',function(e){if(Math.abs(x-e.clientX)>10||Math.abs(y-e.clientY)>10)cancel();});['pointerleave','pointercancel','pointerup','keyup','blur'].forEach(function(e){logo.addEventListener(e,cancel);});
+  function start(ev){if(ev.type==='pointerdown' && ev.button!==0)return;cancel();x=ev.clientX;y=ev.clientY;timer=setTimeout(open,1500);}
+  logo.addEventListener('pointerdown',start);logo.setAttribute('aria-haspopup','dialog');logo.addEventListener('keydown',function(e){if(![' ','Enter'].includes(e.key))return;e.preventDefault();if(!e.repeat)open();});logo.addEventListener('contextmenu',function(e){e.preventDefault();});logo.addEventListener('pointermove',function(e){if(Math.abs(x-e.clientX)>10||Math.abs(y-e.clientY)>10)cancel();});['pointerleave','pointercancel','pointerup','keyup','blur'].forEach(function(e){logo.addEventListener(e,cancel);});
   if(!window.PointerEvent){logo.addEventListener('touchstart',start,{passive:true});['touchend','touchcancel','touchmove'].forEach(function(e){logo.addEventListener(e,cancel,{passive:true});});logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',cancel);}
   close.addEventListener('click',dismiss);
   function armBackdrop(e){backdropDown=e.target===overlay;}
@@ -270,4 +270,78 @@
   }
   restore();preview();loadPrompts();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(function(){/* Cache setup does not affect the workshop. */});
+})();
+
+// A quiet, contextual two-step hint. Delayed until a team stays on a task.
+(function timedHints() {
+  'use strict';
+  const phases = [
+  {
+    "selector": "#reverse",
+    "hints": [
+      "קראו את הפוסטר לאחור: אילו מילים בו מרמזות על הבחירות שהובילו אליו?",
+      "התחילו בזיהוי הערך המרכזי, ורק אז התאימו את הטון לקול של הקבוצה."
+    ]
+  },
+  {
+    "selector": "#comparison",
+    "hints": [
+      "קראו את שתי הגרסאות בקול ובחרו איזה משפט הייתן רוצות לשמוע בקבוצה שלכן.",
+      "בחרו גרסה אחת לשמור. בדקו שיש בה פעולה שאפשר לעשות בפועל."
+    ]
+  },
+  {
+    "selector": "#desk",
+    "hints": [
+      "בחרו ערך שחשוב לכן, ואז חשבו על רגע אמיתי שבו אפשר לפעול לפיו.",
+      "נסחו פעולה אחת במשפט קצר: ״בשבוע הבא ננסה…״. לא צריך לכתוב נאום."
+    ]
+  }
+];
+  const main = document.querySelector('main');
+  if (!main) return;
+  const block = document.createElement('div');
+  block.id = 'station-hint'; block.hidden = true;
+  const button = document.createElement('button');
+  button.className = 'quiet'; button.type = 'button'; button.setAttribute('aria-controls', 'station-hint-copy');
+  const text = document.createElement('p');
+  text.id = 'station-hint-copy'; text.setAttribute('role', 'status');
+  block.append(button, text);
+  let current, host, index, timer, syncPending = false;
+  function visible(selector) {
+    const element = document.querySelector(selector);
+    return element && !element.closest('[hidden], [inert]') && element.getClientRects().length ? element : null;
+  }
+  function arm() {
+    clearTimeout(timer);
+    if (!current || !block.hidden) return;
+    timer = setTimeout(() => { if (current && host?.isConnected) block.hidden = false; }, 180000);
+  }
+  function sync() {
+    const paused = Boolean(visible('#pass')) || document.documentElement.hasAttribute('data-demo');
+    const candidate = paused ? null : phases.find(({ selector }) => visible(selector));
+    const nextHost = candidate && visible(candidate.host || candidate.selector);
+    if (candidate === current && nextHost === host) return;
+    current = candidate; host = nextHost; index = 0;
+    block.hidden = true; button.textContent = 'צריכות רמז?'; text.textContent = '';
+    button.removeAttribute('aria-disabled');
+    if (host) host.append(block);
+    arm();
+  }
+  button.addEventListener('click', () => {
+    if (!current || index >= current.hints.length) return;
+    text.textContent = current.hints[index++];
+    if (index === current.hints.length) {
+      button.setAttribute('aria-disabled', 'true'); button.textContent = 'קיבלתן שני רמזים';
+    } else button.textContent = 'רמז נוסף';
+  });
+  for (const kind of ['click','input']) main.addEventListener(kind, event => {
+    if (!block.contains(event.target)) arm();
+  });
+  new MutationObserver(() => {
+    if (syncPending) return;
+    syncPending = true;
+    requestAnimationFrame(() => { syncPending = false; sync(); });
+  }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'inert'] });
+  sync();
 })();
