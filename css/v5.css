@@ -83,3 +83,40 @@ html[data-demo] #staff-release {display:none;}
   #paper-kit li {margin-bottom:.6em;line-height:1.4;break-inside:avoid;}
   .paper-lines div {height:1.4rem;border-bottom:1px solid #555;}
 }
+
+/* Station 03: shorter path through the race, with optional tools in disclosures. */
+.staff-hint {color:#3f287e;font-size:1rem;line-height:1.25;max-inline-size:13rem;}
+.hero .start-kicker {margin:1.1rem 0 .2rem;color:#3f287e;}
+.hero .intro {margin:.25rem 0 .65rem;}
+.start-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.7rem 1rem;}
+.start-actions .primary {flex:none;}
+.offline-start {flex:1 1 19rem;max-inline-size:34rem;margin:0;font-size:1rem;color:#3f315a;}
+.station-more {margin-block:.65rem;border:1px solid #b1a1d0;border-radius:12px;padding-inline:.8rem;background:#fcfaff;}
+.station-more summary {display:list-item;padding-block:.6rem;color:#39256f;font-weight:800;cursor:pointer;}
+.station-more > p:last-child {margin-block-end:.8rem;}
+.station-more .prompt, .station-more .choices {margin-block:.6rem;}
+.proof .station-more {margin:0;border:0;border-radius:0;padding:0;}
+#desk-title,#builder-options {scroll-margin-block-start:1.2rem;}
+.section-head .v5-kicker,.reflection .v5-kicker {margin:0 0 .15rem;color:#543c89;}
+.route-count,.v5-kicker,.muted,.local-note,.route-status,.mode,.footer {font-size:1rem;}
+.muted,.local-note,.route-status,.footer {color:#453955;}
+.values .value-options label,.topics button {min-height:48px;min-width:44px;}
+.value-options label span,.topic {overflow-wrap:anywhere;}
+.choice-state {display:none;font-size:1rem;font-weight:800;color:#39256f;}
+input:checked + span .choice-state,.topic[aria-pressed="true"] .choice-state:not([hidden]) {display:block;}
+.topic[aria-pressed="true"] .choice-state {color:#fff;}
+.privacy-note {font-size:1rem;color:#3f315a;margin:.65rem 0;}
+.compare-instruction {margin:.85rem 0;line-height:1.45;padding:.4rem .8rem;border-inline-start:4px solid #634baf;background:#fcfaff;}
+.compare-jump-link {display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px;color:#4634a8;font-weight:800;padding-inline:.2rem;text-underline-offset:.14em;}
+.compare-jump-link:focus-visible {outline:3px solid var(--focus);outline-offset:2px;}
+.gate-note,#reverse-required {color:#473460;font-weight:700;}
+#advanced .model-try {margin-block:.35rem .65rem;padding-inline:.75rem;border:1px solid #b1a1d0;}
+.pass-items {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;margin:.8rem 0 1rem;}
+.pass-items > div {background:#fcfaff;border:1px solid #b1a1d0;border-radius:12px;padding:.8rem;}
+.pass-items h3,.pass-items p {margin:0 0 .35rem;}
+.pass-items .letter-hint {justify-content:flex-start;margin:.5rem 0;font-size:1rem;flex-wrap:wrap;}
+.pass-items #pass-code {margin:.25rem 0 0;}
+@media (max-width:559px) {
+  .hero {padding-block:1.1rem;}
+  .staff-hint {order:5;flex:1 0 100%;max-inline-size:none;padding-block:0 .5rem;}
+}
