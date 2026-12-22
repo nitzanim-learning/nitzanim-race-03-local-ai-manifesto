@@ -34,15 +34,19 @@
     return {statement:fixed.map(end).join(' '),community:fixed.map(plural).map(end).join(' ')+' '+rally,poster:posterFor(t,fixed),keywords:keywords(t)};
   }
   function validate(t){var checked=issue(t);if(checked)return checked;var parts=sentences(t);if(parts.length<2||parts.length>4||parts.some(function(p){return words(p).filter(function(w){return /[א-ת]/.test(w);}).length<2;}))return 'כתבו 2 עד 4 משפטים בעברית. הפרידו ביניהם בנקודה, סימן שאלה או מעבר שורה.';return '';}
-  function parse(raw,t){var payload;try{var r=String(raw);payload=JSON.parse(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1));}catch(e){return null;}var names=['statement','community','poster'];if(!names.every(function(k){var x=payload[k];return typeof x==='string'&&x.length>1&&x.length<650&&words(x).filter(function(w){return /[א-ת]/.test(w);}).length>=2&&!issue(x)&&!/[<>]/.test(x);})||words(payload.poster).length>8||payload.poster.length>100||/[\r\n]/.test(payload.poster))return null;
-    return {statement:clean(payload.statement),community:clean(payload.community),poster:clean(payload.poster),keywords:keywords(t)};
+  var modelPosters=['פותחות דלת, שוברות תקרת זכוכית','מקשיבות אחרת, מובילות יחד','טכנולוגיה מתחילה גם אצלנו','כל קול ראוי להישמע','שינוי מתחיל בהחלטה משותפת'];
+  function summarize(raw,t){
+    var parts=sentences(t);if(!raw||!Number.isInteger(raw.lead)||raw.lead<0||raw.lead>=parts.length||!Number.isInteger(raw.topic)||raw.topic<0||raw.topic>=modelPosters.length||typeof raw.confidence!=='number')return null;
+    var lead=active(parts[raw.lead])||parts[raw.lead];var rem=parts.filter(function(_,i){return i!==raw.lead;});var ordered=[lead].concat(rem);var fallback=fast(t);
+    var values={statement:ordered.map(active).map(end).join(' '),community:['אנחנו בוחרות להתחיל מכאן: '+end(plural(lead))].concat(rem.map(plural).map(end)).join(' '),poster:raw.confidence>=.02?modelPosters[raw.topic]:posterFor(t,ordered),keywords:fallback.keywords};
+    return issue(values.statement+' '+values.community+' '+values.poster)||words(values.poster).length>8?null:values;
   }
   var workerURL=typeof document!=='undefined'&&document.currentScript?new URL('./model-worker.js',document.currentScript.src).href:'';
   function attempt(device,text,onStage,signal){return new Promise(function(resolve){if(!root.Worker||!workerURL||signal.aborted){resolve(null);return;}var worker,timer;function finish(x){clearTimeout(timer);if(worker)worker.terminate();signal.removeEventListener('abort',abort);resolve(x);}function abort(){finish(null);}try{worker=new Worker(workerURL,{type:'module'});}catch(e){finish(null);return;}
-    timer=setTimeout(abort,25000);signal.addEventListener('abort',abort,{once:true});worker.onmessage=function(ev){var d=ev.data;if(d.kind==='phase'){onStage(device,d.phase);return;}finish(d.kind==='done'?parse(d.value,text):null);};worker.onerror=function(e){e.preventDefault();finish(null);};worker.onmessageerror=abort;worker.postMessage({device:device,text:text});});}
+    timer=setTimeout(abort,25000);signal.addEventListener('abort',abort,{once:true});worker.onmessage=function(ev){var d=ev.data;if(d.kind==='phase'){onStage(device,d.phase);return;}finish(d.kind==='done'?summarize(d.value,text):null);};worker.onerror=function(e){e.preventDefault();finish(null);};worker.onmessageerror=abort;worker.postMessage({device:device,lines:sentences(text)});});}
   async function enhance(text,onStage,signal){if(!root.navigator||!root.WebAssembly||signal.aborted)return null;
-    if(root.navigator.gpu){var gpu=await attempt('webgpu',text,onStage,signal);if(gpu)return {edition:gpu,device:'webgpu'};}
+    if(root.navigator.gpu && (!root.navigator.deviceMemory||root.navigator.deviceMemory>=6)){var gpu=await attempt('webgpu',text,onStage,signal);if(gpu)return {edition:gpu,device:'webgpu'};}
     if(signal.aborted)return null;var cpu=await attempt('wasm',text,onStage,signal);return cpu?{edition:cpu,device:'wasm'}:null;
   }
-  root.ManifestoEngine={fast:fast,validate:validate,enhance:enhance,words:words,parse:parse,issue:issue};
+  root.ManifestoEngine={fast:fast,validate:validate,enhance:enhance,words:words,summarize:summarize,issue:issue};
 })(typeof window!=='undefined'?window:globalThis);
