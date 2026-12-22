@@ -1,32 +1,80 @@
-name: Deploy Station 3
+name: Station 03 Pages
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/configure-pages@v6.0.0
-      - name: Stage site assets
-        run: |
-          mkdir site
-          cp index.html press.css press.js sw.js FONT-LICENSES.txt site/
-          cp -r js data site/
-      - uses: actions/upload-pages-artifact@v5.0.1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6.0.0
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: station03-preview-pr-${{ github.event.pull_request.number }}
+          path: site
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: site
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Detect active V4 page
+        id: v4
+        run: |
+          if grep -Fq 'js/v4.js' index.html; then echo active=true >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v4.outputs.active == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - if: steps.v4.outputs.active == 'true'
+        run: npm ci
+      - if: steps.v4.outputs.active == 'true'
+        run: npm run lint
+      - if: steps.v4.outputs.active == 'true'
+        run: npm run build
+      - if: steps.v4.outputs.active == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.v4.outputs.active == 'true'
+        run: npm test
+      - if: ${{ !cancelled() && steps.v4.outputs.active == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: station03-playwright
+          path: playwright-report
+      - if: steps.v4.outputs.active == 'true'
+        name: Check referenced links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --root-dir '${{ github.workspace }}' --base 'https://nitzanim-learning.github.io/nitzanim-race-03-local-ai-manifesto/' --max-retries 2 --timeout 15 --no-progress './README.md' './index.html'
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
