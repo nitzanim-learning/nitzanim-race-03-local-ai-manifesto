@@ -1,6 +1,6 @@
-const CACHE='nitzanim-race03-shell-v4';
+const CACHE='nitzanim-race03-shell-v5';
 const scope=new URL(self.registration.scope);
-const files=['./','./index.html','./press.css','./press.js','./js/ai-engine.js','./js/model-worker.js','./js/gatekeeper.js'].map(file=>new URL(file,scope).href);
+const files=['./','./index.html','./press.css','./press.js','./js/ai-engine.js','./js/model-worker.js','./js/gatekeeper.js','./data/manifesto-prompts.json'].map(file=>new URL(file,scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('nitzanim-race03-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
