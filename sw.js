@@ -1,4 +1,4 @@
-const SHELL = 'nitzanim-race03-shell-v5-1';
+const SHELL = 'nitzanim-race03-shell-v5-ux1';
 // Intentionally not deleted with the shell; URLs include the pinned version.
 const RUNTIME = 'nitzanim-race03-model-runtime';
 const scope = new URL(self.registration.scope);
@@ -29,6 +29,7 @@ self.addEventListener('fetch', event => {
     return;
   }
   url.search = '';
+  url.hash = '';
   const key = url.href;
   const navigation = request.mode === 'navigate' && (key === scope.href || key === new URL('index.html',scope).href);
   if (!files.has(key)) return;
