@@ -66,7 +66,7 @@
     {tone:'inspiring',value:'curiosity',audience:'nitzanim',quote:'נערות ניצנים, לפעמים שאלה אחת פותחת דלת. בואו נשאל בלי לפחד לטעות. השבוע נבחר שאלה שמסקרנת אותנו ונחפש לה תשובה יחד.'},
     {tone:'bold',value:'leadership',audience:'staff',quote:'צוות בית הספר, אנחנו דורשות לתת במה גם לקולות שפחות נשמעים. בשבוע הבא תנו לתלמידות להוביל את הצגת הפרויקטים. אנחנו פותחות את הדלת עכשיו!'}
   ];
-  var reverseIndex=Math.floor(Math.random()*reverseCases.length), reverseTried=false;
+  var reverseIndex=Math.floor(Math.random()*reverseCases.length), reverseTried=false, assistStage=0;
   var reverseForm=by('reverse-form'), reverseFeedback=by('reverse-feedback');
   function showCase(){by('reverse-sample').textContent=reverseCases[reverseIndex].quote;}
   var advanced=by('advanced'), compareInstruction=by('compare-instruction'), compareJump=by('compare-jump');
@@ -104,7 +104,7 @@
     });
     heading.textContent=matches===3?'שלב 3 הושלם. פענחתן את כל הבחירות.':'שלב 3 הושלם. זיהיתן '+matches+' מתוך 3 בחירות. כך נכתבה הדוגמה:';
     hint.textContent='חזרו לטקסט: איזו מילה עזרה לכן לנחש? יכול להיות יותר מפרומפט אחד שיוצר ניסוח דומה.';
-    reverseFeedback.replaceChildren(heading,list,hint);reverseTried=true;checkButtons();store();
+    reverseFeedback.replaceChildren(heading,list,hint);reverseTried=true;checkButtons();syncAssistButtons();store();
   });
   showCase();
   function known(map,key){return Object.prototype.hasOwnProperty.call(map,key);}
@@ -129,13 +129,14 @@
   function syncFinal(){
     var saved=gate.get(finalKey), locked=gate.get('pass')==='1';
     by('save-again').hidden=!locked||!edition||edition.text===saved;
+    syncAssistButtons();
     by('save-status').textContent=edition&&saved===edition.text?'המניפסט הזה נשמר לתעודה במכשיר הזה.':edition&&locked&&saved?'לתעודה שמור המניפסט הקודם עד שתאשרו את הגרסה הזו.':'';
   }
   function store(){var s=settings();s.draft=safeDraft(s.draft);gate.set(stateKey,JSON.stringify({settings:s,edition:edition,lastText:lastText,beforeText:beforeText,reverseIndex:reverseIndex,reverseTried:reverseTried}));}
   function changed(){
-    stop();v5.silence();edition=null;by('results').hidden=true;model.hidden=true;by('model-note').hidden=true;
+    stop();v5.silence();edition=null;assistStage=0;by('results').hidden=true;model.hidden=true;by('model-note').hidden=true;
     by('values-error').hidden=true;by('draft-error').hidden=true;draft.removeAttribute('aria-invalid');
-    resetConfirmation();setMode('עיבוד מקומי מהיר','מנוע העברית המהיר יוצר את הטקסט במכשיר שלכן.');preview();store();
+    resetConfirmation();syncAssistButtons();setMode('עיבוד מקומי מהיר','מנוע העברית המהיר יוצר את הטקסט במכשיר שלכן.');preview();store();
   }
   function chooseTopic(id){
     topic=id;
@@ -174,11 +175,12 @@
   function withIdea(text,idea){return text+(idea?'\n\nהרעיון שלנו: '+idea:'');}
   function paint(focus,animated){
     var s=settings();
+    by('results-title').textContent='השוו בין שתי גרסאות';
     by('result-tags').textContent=tones[s.tone].label+' / '+s.values.map(function(key){return values[key].label;}).join(' · ');
     by('statement').textContent=edition.text;v5.printPoster(edition.poster,animated);by('export-status').textContent='';
     v5.compare(beforeText,edition.text);if(compareInstruction)compareInstruction.hidden=!by('comparison').hidden;
     by('reverse').hidden=false;checkButtons();
-    by('results').hidden=false;model.hidden=!canEnhance();by('model-note').hidden=model.hidden;if(advanced)advanced.hidden=model.hidden;syncFinal();
+    by('results').hidden=false;by('results').querySelector('.pair').hidden=false;model.hidden=!canEnhance();by('model-note').hidden=model.hidden;if(advanced)advanced.hidden=model.hidden;syncFinal();
     if(focus)by('results-title').focus();
   }
   function finish(alreadyOpen){
@@ -193,6 +195,36 @@
     if(persisted)ui.announce('המניפסט נשמר לתעודה.');
     if(!persisted)by('save-status').textContent='המניפסט נשאר רק בעמוד הזה. הדפדפן לא אפשר לשמור אותו לתעודה.';
   }
+  function assistFocus(id){by(id).focus();by(id).scrollIntoView({block:'start'});}
+  function revealPractice(){
+    if(!edition){
+      by('results').hidden=false;
+      by('results').querySelector('.pair').hidden=true;
+      by('comparison').hidden=true;
+      by('compare-instruction').hidden=true;
+      by('results-title').textContent='תרגול עם דוגמה';
+    }
+    by('reverse').hidden=false;
+  }
+  function currentAssist(){return gate.get('pass')==='1' || !by('demo').hidden ? null : Math.max(assistStage, edition ? (reverseTried ? 4 : 2) : 1);}
+  var assistButtons=[];
+  function syncAssistButtons(){assistButtons.forEach(function(pair){if(pair[0])pair[0].hidden=pair[1]()===null;});}
+  function mountAssist(host, current, advance){
+    var button=window.RaceAssist?.mount(host,{current:current,advance:function(){advance();syncAssistButtons();}});
+    assistButtons.push([button,current]);
+  }
+  mountAssist(by('desk'), function(){return currentAssist()===1?1:null;}, function(){
+    assistStage=2;revealPractice();assistFocus('results-title');
+  });
+  mountAssist(by('results').querySelector('.section-head'), function(){return currentAssist()===2?2:null;}, function(){
+    assistStage=3;revealPractice();assistFocus('reverse-title');
+  });
+  mountAssist(by('reverse'), function(){var stage=currentAssist();return stage===3||(stage===2&&edition)?stage:null;}, function(){
+    assistStage=4;by('reflection-title').tabIndex=-1;assistFocus('reflection-title');
+  });
+  mountAssist(by('finish'), function(){return currentAssist()===4?4:null;}, function(){stop();gate.complete();gate.markComplete();syncFinal();});
+  new MutationObserver(syncAssistButtons).observe(by('demo'),{attributes:true,attributeFilter:['hidden']});
+  syncAssistButtons();
   by('tone').addEventListener('change',changed);by('audience').addEventListener('change',changed);
   valueBoxes.forEach(function(input){input.addEventListener('change',changed);});
   draft.addEventListener('input',changed);
