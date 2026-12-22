@@ -228,13 +228,19 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await page.getByRole('button',{name:/צרו מניפסט/}).click();
   await expect(page.locator('#comparison')).toBeVisible();
   await expect(page.locator('#compare-before-visual')).toHaveText(before);
+  const sliderDetails = page.locator('#slider-options');
+  if (await sliderDetails.count()) await sliderDetails.locator('summary').click();
   const slider = page.locator('#compare-range');
   await slider.focus(); await page.keyboard.press('End');
   await expect(slider).toHaveAttribute('aria-valuetext','אחרי בלבד');
   await slider.fill('50');
-  await page.getByText('קראו כל גרסה במלואה').click();
+  const readable = page.locator('.compare-readable');
+  if (await sliderDetails.count()) await expect(readable).toHaveAttribute('open', '');
+  else await readable.locator('summary').click();
   await expect(page.locator('#compare-before')).toHaveText(before);
-  await page.getByText('קראו כל גרסה במלואה').click();
+  await expect(page.locator('#compare-before')).toBeVisible();
+  if (await sliderDetails.count()) await sliderDetails.locator('summary').click();
+  else await readable.locator('summary').click();
   await reverse(page);
   await axe(page); await layout(page);
   if (process.env.CAPTURE) {
