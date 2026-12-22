@@ -12,7 +12,7 @@ for (const result of css.results) for (const m of result.warnings) console.error
 const lint = new ESLint({ overrideConfigFile: true, overrideConfig: [
   { files: ['**/*.js', '**/*.mjs'], rules: { 'no-duplicate-case': 'error', 'no-dupe-args': 'error', 'no-dupe-keys': 'error', 'no-unreachable': 'error', 'valid-typeof': 'error' } }
 ] });
-const js = await lint.lintFiles(['js/*-v4.js', 'js/v4.js', 'sw.js', 'press.js', 'build.mjs', 'lint.mjs', 'playwright.config.mjs', 'tests/e2e/*.mjs']);
+const js = await lint.lintFiles(['js/*-v4.js', 'js/*-v5.js', 'js/v4.js', 'sw.js', 'press.js', 'build.mjs', 'lint.mjs', 'playwright.config.mjs', 'tests/e2e/*.mjs']);
 const formatter = await lint.loadFormatter('stylish');
 const report = formatter.format(js);
 if (report) console.error(report);
