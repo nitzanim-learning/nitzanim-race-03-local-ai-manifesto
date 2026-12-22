@@ -1,10 +1,10 @@
-const SHELL = 'nitzanim-race03-shell-v5-ux5';
+const SHELL = 'nitzanim-race03-shell-v5-ux6';
 // Intentionally not deleted with the shell; URLs include the pinned version.
 const RUNTIME = 'nitzanim-race03-model-runtime';
 const scope = new URL(self.registration.scope);
 const modelRuntime = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/';
 const runtimeFiles = new Set(['transformers.min.js','ort-wasm-simd-threaded.jsep.mjs','ort-wasm-simd-threaded.jsep.wasm'].map(p => new URL(p, modelRuntime).href));
-const files = new Set(['./','./index.html','./press.css','./js/prompt-builder.css','./css/tokens.css','./css/v4.css','./js/v4.js','./css/v5.css','./css/nitzi-v5.svg','./css/secular-one-he.woff2','./js/experience-v5.js','./js/station-v5.js','./js/ai-engine-v4.js','./js/model-worker-v4.js','./data/manifesto-prompts.json'].map(file=>new URL(file,scope).href));
+const files = new Set(['./','./index.html','./press.css','./js/prompt-builder.css','./css/tokens.css','./css/v4.css','./js/v4.js','./css/v5.css','./css/nitzi-v5.svg', './css/race-free-entry.css', './css/race-assist.css', './js/race-assist.js', './js/race-free-entry.js', './css/nitzanim-official.png','./css/secular-one-he.woff2','./js/experience-v5.js','./js/station-v5.js','./js/ai-engine-v4.js','./js/model-worker-v4.js','./data/manifesto-prompts.json'].map(file=>new URL(file,scope).href));
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL).then(cache => cache.addAll(Array.from(files, file => new Request(file, {cache:'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('nitzanim-race03-shell-') && key !== SHELL).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 async function refresh(cache, key, request) {

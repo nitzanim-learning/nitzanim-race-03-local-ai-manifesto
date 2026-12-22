@@ -8,7 +8,7 @@
   var demo = by('demo'), counter = by('global-finish');
   function read(key) { try { return localStorage.getItem(prefix + key) || ''; } catch (error) { return ''; } }
   function updateTimer() {
-    var raw = read('start_time'), start = /^\d+$/.test(raw) ? Number(raw) : Date.parse(raw);
+    var raw = read('team_name') && read('team_name') === read('hub_registered_team') ? read('start_time') : '', start = /^\d+$/.test(raw) ? Number(raw) : Date.parse(raw);
     if (start > 0 && start < 1e12) start *= 1000;
     var valid = Number.isFinite(start) && start > 0;
     by('race-timer').hidden = !valid;
@@ -20,6 +20,11 @@
   var nickname = read('team_name').trim().slice(0, 100);
   if (nickname) by('team-welcome').textContent = 'היי, ' + nickname + '! אני ניצי. ברוכות הבאות למכבש.';
   updateTimer(); setInterval(updateTimer, 1000);
+  window.addEventListener('race:registration', function () {
+    var newName = read('team_name').trim().slice(0, 100);
+    if (newName) by('team-welcome').textContent = 'היי, ' + newName + '! אני ניצי. ברוכות הבאות למכבש.';
+    updateTimer();
+  });
 
   var splash = by('station-splash'), splashTimer;
   function hideSplash() { clearTimeout(splashTimer); splash.hidden = true; }
@@ -74,8 +79,10 @@
     if (!reduced.matches && typeof navigator.vibrate === 'function') {
       try { navigator.vibrate(28); } catch (error) { /* Optional feedback. */ }
     }
-    if (!navigator.onLine || !demo.hidden) return;
-    var team = read('team_name').trim() || 'קבוצה';
+    if (!demo.hidden) return;
+    window.dispatchEvent(new Event('race:station-complete'));
+    if (!navigator.onLine) return;
+    var team = window.RaceFreeEntry?.progressTeam() || 'קבוצה';
     fetch(table, {method:'POST', headers:Object.assign({}, headers, {'Content-Type':'application/json', Prefer:'return=minimal'}), body:JSON.stringify({team_name:team,station:3})}).then(function (res) { if (res.ok) refreshProgress(); }).catch(function () { /* An unavailable service never blocks the route. */ });
   }
 
@@ -192,7 +199,7 @@
       b.addEventListener('click', function () {
         by('trivia-feedback').textContent = (index === 0 ? 'נכון! ' : 'כמעט. ') + q[2];
         answers.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
-        by('trivia-skip').textContent = 'המשיכו לתחנה הבאה'; by('trivia-skip').focus();
+        by('trivia-skip').textContent = 'חזרו למפת המרוץ'; by('trivia-skip').focus();
       }); answers.appendChild(b);
     });
     by('trivia-skip').textContent = 'דלגו והמשיכו';
