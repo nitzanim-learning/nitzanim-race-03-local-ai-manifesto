@@ -23,7 +23,7 @@
   by('finish-button').addEventListener('click',function(){if(edition&&by('confirm').checked){gate.complete();locked=true;}});
   model.addEventListener('click',function(){if(!edition)return;
     if(control){stop();model.textContent='נסו גם AI מקומי';setFast('הניסיון הופסק. הגרסאות המהירות עדיין זמינות.');return;}
-    var job=new AbortController(), original=submitted;control=job;model.textContent='בטלו את ניסיון ה-AI';setFast('מכינות את המודל. אפשר להמשיך לקרוא, להוריד כרזה או לעבור הלאה.');
+    var job=new AbortController(), original=submitted;control=job;if(!locked)resetConfirmation();paint(engine.fast(original),false);model.textContent='בטלו את ניסיון ה-AI';setFast('מכינות את המודל. אפשר להמשיך לקרוא, להוריד כרזה או לעבור הלאה.');
     engine.enhance(original,function(device,phase){if(control!==job)return;by('ai-detail').textContent=(phase==='loading'?'טוענות מודל מקומי':'משכתבות במודל המקומי')+' ('+(device==='wasm'?'WASM':'WebGPU')+'). הגרסאות המהירות זמינות בינתיים.';},job.signal).then(function(response){if(control!==job)return;control=null;model.textContent='נסו גם AI מקומי';if(!response){setFast('המודל לא היה זמין בזמן או שלא החזיר שכתוב מתאים. הגרסאות המהירות נשארו.');return;}generated=response.device;if(!locked)resetConfirmation();paint(response.edition,false);by('mode').textContent='AI מקומי';by('ai-detail').textContent='הגרסאות שוכתבו במכשיר באמצעות '+(generated==='wasm'?'WASM':'WebGPU')+'.';}).catch(function(){if(control===job){control=null;model.textContent='נסו גם AI מקומי';setFast('המודל לא היה זמין. הגרסאות המהירות נשארו.');}});
   });
   function paragraph(ctx,text,right,centerY,width){var list=text.split(/\s+/), lines, size=96;

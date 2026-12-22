@@ -1,4 +1,4 @@
-const CACHE='nitzanim-race03-shell-v2';
+const CACHE='nitzanim-race03-shell-v3';
 const scope=new URL(self.registration.scope);
 const files=['./','./index.html','./press.css','./press.js','./js/ai-engine.js','./js/model-worker.js','./js/gatekeeper.js'].map(file=>new URL(file,scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())));
