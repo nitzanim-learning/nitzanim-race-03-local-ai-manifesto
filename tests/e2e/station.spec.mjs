@@ -135,7 +135,8 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
   await layout(page); await axe(page);
   if (await page.locator('#offline-status').getAttribute('hidden') !== null) await expect(page.locator('#pass')).not.toContainText(/אין קליטה|בלי קליטה|מצב טיסה/);
-  await expect(page.locator('#pass a')).toHaveAttribute('href', '../nitzanim-race-04-external-wall/');
+  await expect(page.locator('#next-station')).toHaveAttribute('href', '../nitzanim-race-04-external-wall/');
+  await expect(page.getByRole('link', {name:'למסך הסיום במפת המרוץ'})).toHaveAttribute('href', 'https://nitzanim-learning.github.io/nitzanim-race-hub/');
   await expect(page.locator('#route-count')).toHaveText('2 מתוך 6 הושלמו');
   expect(await storage(page, key)).toBe(saved);
   expect(await storage(page, complete)).toBe('true');
@@ -272,4 +273,26 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
   await page.locator('#trivia-skip').click();
   await expect(page).toHaveURL(/nitzanim-race-04-external-wall/);
+});
+
+test('short keyboard input opens facilitator dialog and the form offers layered hints', async ({page}) => {
+  await page.addInitScript(() => sessionStorage.setItem('nitzanim_v1_station03_splash','1'));
+  await page.goto(base);
+  await localReady(page);
+  const trigger = page.locator('#staff-trigger');
+  for (const key of ['Enter','Space']) {
+    await trigger.press(key);
+    await expect(page.locator('#staff')).toBeVisible({timeout:600});
+    await expect(page.locator('#staff-pin')).toBeFocused();
+    await page.keyboard.press('Escape');
+  }
+  await page.clock.install();
+  await page.locator('input[name=value]').last().check();
+  const hint = page.locator('#desk #station-hint');
+  await expect(hint).toBeHidden();
+  await page.clock.fastForward(181000);
+  await hint.locator('button').click();
+  await expect(hint.locator('[role=status]')).toContainText('רגע אמיתי');
+  await hint.locator('button').click();
+  await expect(hint.locator('[role=status]')).toContainText('בשבוע הבא');
 });
