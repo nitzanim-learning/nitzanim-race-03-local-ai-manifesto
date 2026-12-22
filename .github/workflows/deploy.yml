@@ -64,7 +64,7 @@ jobs:
         name: Check referenced links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --root-dir '${{ github.workspace }}' --base 'https://nitzanim-learning.github.io/nitzanim-race-03-local-ai-manifesto/' --max-retries 2 --timeout 15 --no-progress './README.md' './index.html'
+          args: --root-dir '${{ github.workspace }}' --max-retries 2 --timeout 15 --no-progress './README.md' './site/index.html'
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
