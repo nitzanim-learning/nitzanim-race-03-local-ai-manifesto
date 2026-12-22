@@ -71,6 +71,7 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   await context.addInitScript(({prefix}) => {
     if (!localStorage.getItem(prefix + 'start_time')) localStorage.setItem(prefix + 'start_time', '1780000000000');
     if (!localStorage.getItem(prefix + 'team_name')) localStorage.setItem(prefix + 'team_name', 'צוות בדיקה');
+    localStorage.setItem(prefix + 'hub_registered_team', 'צוות בדיקה');
     if (!localStorage.getItem(prefix + 'station02_complete')) localStorage.setItem(prefix + 'station02_complete', 'true');
   }, {prefix});
   const requests = [];
@@ -135,8 +136,7 @@ test('builder, PNG, dialogue, approved string, progress, refresh and flight mode
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
   await layout(page); await axe(page);
   if (await page.locator('#offline-status').getAttribute('hidden') !== null) await expect(page.locator('#pass')).not.toContainText(/אין קליטה|בלי קליטה|מצב טיסה/);
-  await expect(page.locator('#next-station')).toHaveAttribute('href', '../nitzanim-race-04-external-wall/');
-  await expect(page.getByRole('link', {name:'למסך הסיום במפת המרוץ'})).toHaveAttribute('href', 'https://nitzanim-learning.github.io/nitzanim-race-hub/');
+  await expect(page.locator('#next-station')).toHaveAttribute('href', 'https://nitzanim-learning.github.io/nitzanim-race-hub/');
   await expect(page.locator('#route-count')).toHaveText('2 מתוך 6 הושלמו');
   expect(await storage(page, key)).toBe(saved);
   expect(await storage(page, complete)).toBe('true');
@@ -212,7 +212,7 @@ test('facilitator hold, wrong PIN, focus management, successful early unlock doe
 });
 
 
-test('V5 compares versions, restores them offline, offers a bonus, and skips trivia to the unchanged route', async ({page, context}, info) => {
+test('V5 compares versions, restores them offline, offers a bonus, and skips trivia to the race map', async ({page, context}, info) => {
   await page.goto(base);
   test.skip(!(await page.locator('#compare-range').count()), 'V5 integration does not activate until the shell changes');
   await localReady(page);
@@ -265,14 +265,14 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(page.locator('#bonus-style')).not.toHaveText(first);
   if (process.env.CAPTURE) await page.locator('#pass').screenshot({path:`/downloads/station03-v5-pass-${info.project.name}.png`});
   await context.setOffline(false);
-  await page.route('**/nitzanim-race-04-external-wall/',route=>route.fulfill({body:'station04'}));
+  await page.route('**/nitzanim-race-hub/',route=>route.fulfill({body:'race map'}));
   await page.locator('#next-station').click();
   await expect(page.getByRole('dialog',{name:'טריוויה בעשר שניות'})).toBeVisible();
   await axe(page);
   await page.locator('#trivia-answers button').first().click();
   await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
   await page.locator('#trivia-skip').click();
-  await expect(page).toHaveURL(/nitzanim-race-04-external-wall/);
+  await expect(page).toHaveURL(/nitzanim-race-hub/);
 });
 
 test('short keyboard input opens facilitator dialog and the form offers layered hints', async ({page}) => {
