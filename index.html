@@ -1,4 +1,25 @@
-<!doctype html><html lang="he" dir="rtl" data-station="03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4f1ff"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%234634a8'/%3E%3Cpath d='M24 2 L29 19 L46 24 L29 29 L24 46 L19 29 L2 24 L19 19Z' fill='%23fff'/%3E%3C/svg%3E"><title>מכבש המניפסטים של ניצנים</title><link rel="stylesheet" href="./press.css"><link rel="stylesheet" href="./js/prompt-builder.css"><link rel="stylesheet" href="./css/tokens.css"><link rel="stylesheet" href="./css/v4.css"><link rel="stylesheet" href="./css/v5.css"><script defer src="./js/v4.js"></script><script defer src="./js/ai-engine-v4.js"></script><script defer src="./js/experience-v5.js"></script><script defer src="./js/station-v5.js"></script></head><body>
+<!doctype html><html lang="he" dir="rtl" data-station="03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4f1ff"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%234634a8'/%3E%3Cpath d='M24 2 L29 19 L46 24 L29 29 L24 46 L19 29 L2 24 L19 19Z' fill='%23fff'/%3E%3C/svg%3E"><title>מכבש המניפסטים של ניצנים</title><link rel="stylesheet" href="./press.css"><link rel="stylesheet" href="./js/prompt-builder.css"><link rel="stylesheet" href="./css/tokens.css"><link rel="stylesheet" href="./css/v4.css"><link rel="stylesheet" href="./css/v5.css"><script defer src="./js/v4.js"></script><script defer src="./js/ai-engine-v4.js"></script><script defer src="./js/experience-v5.js"></script><script defer src="./js/station-v5.js"></script>
+<style>
+  .race-finish-link {
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    align-items: center;
+    margin-inline-start: .5rem;
+    padding-inline: .35rem;
+    color: var(--station-accent);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .race-finish-link { display: none; }
+  body:has(#pass-code:not([hidden]):not(:empty)) .race-finish-link { display: inline-flex; }
+  .race-finish-burst { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+  .race-finish-burst span { position: absolute; width: 10px; height: 10px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
+</style>
+</head><body>
 <header class="mast wrap"><button class="mark" id="staff-trigger" aria-describedby="staff-hint" aria-label="סמל מכבש ניצנים, גישת מדריכה בלחיצה ארוכה" type="button"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 0 20 12 32 16 20 20 16 32 12 20 0 16 12 12z" fill="currentColor"/><circle cx="16" cy="16" r="3" fill="#f7f3ea"/></svg></button><span class="staff-hint" id="staff-hint">למדריכות: לחצו לחיצה ארוכה על הסמל</span><span class="brand">יום הנערה <i>×</i> ניצנים</span><span id="race-timer" class="race-timer" hidden>זמן מרוץ <b id="race-elapsed" dir="ltr"></b></span><span class="mast-note">תחנה 03 <b>/</b> מעבדת פרומפטים</span><button class="quiet sound" id="sound-toggle" type="button" aria-pressed="false" hidden>צלילים <span aria-hidden="true" id="sound-state">כבויים</span></button></header>
 <main class="wrap"><section class="hero" aria-labelledby="title"><div class="hero-copy"><p class="kicker"><span></span> תחנת AI <b>/</b> הקול שלכן</p><h1 id="title">מכבש המניפסטים<br><em>של ניצנים</em></h1><p class="v5-kicker start-kicker">מה עושים עכשיו</p><p class="intro">בחרו ערך וצרו טקסט</p><div class="start-actions"><a class="primary" id="start-task" href="#desk-title">לבחירת ערך</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 250 170" focusable="false"><defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#141414"/></pattern></defs><path d="M54 17h136v108H54z" fill="#a29bfe" transform="rotate(9 120 70)"/><path d="M62 16h122v114H62z" fill="#f7f3ea" stroke="#141414" stroke-width="2" transform="rotate(-13 123 70)"/><path d="M61 70h132v70H61z" fill="#6c5ce7" stroke="#141414" stroke-width="2"/><path d="M51 86h153v11H51zM69 136h113v13H69z" fill="#141414"/><path d="M88 100h77v62H88z" fill="#f7f3ea" stroke="#141414" stroke-width="2"/><path d="M101 135h49m-49 8h49m-49 8h28" stroke="#141414" stroke-width="2"/><path d="M105 110h45v18h-45z" fill="url(#dots)"/><path d="m117 9 4 24 23 4-23 4-4 24-5-24-23-4 23-4z" fill="#6c5ce7"/><path d="M214 27v26m-13-13h26M35 111v30m-15-15h30" stroke="#a29bfe" stroke-width="2"/><circle cx="179" cy="113" r="7" fill="#f7f3ea"/></svg><span>הוראה קטנה, שינוי גדול</span></div></section>
 <details class="station-more"><summary>עוד על התחנה</summary><div class="nitzi-greeting"><img src="./css/nitzi-v5.svg" width="56" height="56" alt=""><p id="team-welcome">הגעתן למכבש! אני ניצי, והיום הקול שלכן יורד לדפוס.</p></div>
@@ -86,7 +107,7 @@
     </details>
 </section>
 <section class="pass" id="pass" aria-labelledby="pass-title" hidden><div class="nitzi-finish"><img src="./css/nitzi-v5.svg" width="66" height="66" alt=""><p class="tag">הושלם</p></div><h2 id="pass-title" tabindex="-1">סיימתן</h2><div class="pass-items"><div><h3>הראו למדריכה</h3><p>זה קוד המעבר:</p><strong class="code" id="pass-code" dir="ltr"></strong></div>
-<div><h3>שמרו את האות לסוף</h3><div class="letter-hint"><span>זו האות הסודית, לא קוד המעבר.</span><span class="letter-seal" aria-label="אות נסתרת: צ">צ</span></div></div></div><a class="primary" id="next-station" href="../nitzanim-race-04-external-wall/">לתחנה הבאה <span aria-hidden="true">←</span></a>
+<div><h3>שמרו את האות לסוף</h3><div class="letter-hint"><span>זו האות הסודית, לא קוד המעבר.</span><span class="letter-seal" aria-label="אות נסתרת: צ">צ</span></div></div></div><a class="primary" id="next-station" href="../nitzanim-race-04-external-wall/">לתחנה הבאה <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למסך הסיום במפת המרוץ</a>
 <details class="bonus"><summary>עוד: אתגר בונוס</summary><div><h3>ערבבו את הסגנון</h3><p>אותו מסר, סגנון אחר לגמרי. שלפו הוראה, המציאו בקול משפט אחד, ובדקו אם הכוונה עדיין ברורה.</p><button type="button" id="bonus-roll" class="quiet">שלפו סגנון</button><p id="bonus-style" role="status"></p></div></details></section>
 <section id="demo" class="v5-card demo" aria-labelledby="demo-title" hidden><div class="demo-bar"><strong>מצב הדגמה</strong><button class="quiet" type="button" id="demo-exit">חזרו לפעילות</button></div><h2 id="demo-title" tabindex="-1">תרגול למדריכה</h2><p>זהו מסלול תרגול עם דוגמאות. שום מניפסט לא מוחלף, לא נרשמת השלמה ולא נשלח דיווח.</p><div id="demo-tabs" class="demo-tabs" aria-label="שלב להצגה"><button type="button" class="quiet" data-demo-stage="builder" aria-pressed="true">1. בניית פרומפט</button><button type="button" class="quiet" data-demo-stage="poster" aria-pressed="false">2. כרזה והשוואה</button><button type="button" class="quiet" data-demo-stage="reverse" aria-pressed="false">3. פרומפט הפוך</button><button type="button" class="quiet" data-demo-stage="finish" aria-pressed="false">4. סיום ומעבר</button></div><article id="demo-preview" class="demo-preview"></article></section>
 <section id="paper-kit" aria-labelledby="paper-title"><p>יום הנערה × ניצנים / תחנה 03</p><h1 id="paper-title">מכבש המניפסטים: מהדורת נייר</h1><p>שם הקבוצה: ____________________</p><ol><li>בחרו טון (מעורר השראה / נועז), ערך (מנהיגות / יצירתיות / סקרנות) וקהל (נערות ניצנים / חברות לכיתה / צוות בית הספר).</li><li>כתבו שלושה משפטי מניפסט: למי אתן פונות, מה חשוב לכן ומה אפשר לעשות כבר השבוע. הקיפו את המשפט לכרזה.</li><li>שנו בחירה אחת וכתבו מחדש את המשפט שבחרתן. מה השתנה?</li><li>פרומפט הפוך: ״צוות בית הספר, אנחנו דורשות לתת מקום לפתרונות שעדיין לא ניסו. אנחנו לא מחכות להזמנה!״ סמנו מה היה הטון, הערך והקהל. בדקו עם המדריכה.</li><li>שוחחו: מי יכולה לפעול, ומה יעזור לה להפוך את המילים למעשה כבר השבוע? הראו את הכרזה למדריכה כדי לקבל את קוד המעבר.</li></ol><div class="paper-lines"><p>המניפסט שלנו</p><div></div><div></div><div></div><p>לפני / אחרי</p><div></div><div></div></div></section>
@@ -97,4 +118,58 @@
 <dialog class="discussion" id="trivia" aria-labelledby="trivia-title"><p class="v5-kicker">בין התחנות</p><h2 id="trivia-title">טריוויה בעשר שניות</h2><p id="trivia-question"></p><div id="trivia-answers" class="trivia-answers"></div><p id="trivia-feedback" role="status"></p><div class="trivia-bottom"><span aria-hidden="true" id="trivia-clock"></span><button id="trivia-skip" type="button" class="quiet">דלגו והמשיכו</button></div></dialog>
 <button class="splash" type="button" id="station-splash" aria-label="המשיכו מיד לתחנה" hidden><img src="./css/nitzi-v5.svg" width="104" height="104" alt=""><span>תחנה 03 / מכבש המניפסטים</span><small>נגיעה כדי להמשיך</small></button><div id="tunnel" class="tunnel" aria-hidden="true" hidden></div>
 <div id="toast" class="toast" role="status" aria-atomic="true"></div><canvas id="confetti" aria-hidden="true" hidden></canvas>
+
+<script>
+(() => {
+  const codeId = 'pass-code';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const colors = ['#563dc4', '#a29bfe', '#bd4a76'];
+  const codeAlreadyVisible = code => code && code.textContent.trim() && code.getClientRects().length;
+  function watch() {
+    // Restoring an already-visible result should not replay the burst.
+    if (codeAlreadyVisible(document.getElementById(codeId)) || motion.matches) return;
+    const observer = new MutationObserver(() => {
+      const code = document.getElementById(codeId);
+      if (!codeAlreadyVisible(code)) return;
+      observer.disconnect();
+      if (motion.matches || document.hidden || !Element.prototype.animate) return;
+      // Let the result page's own view transition finish first.
+      setTimeout(() => burst(code), 310);
+    });
+    observer.observe(document.querySelector('main') || document.body, {
+      childList: true, subtree: true, characterData: true, attributes: true,
+      attributeFilter: ['hidden', 'class', 'style', 'open']
+    });
+  }
+  function burst(code) {
+    if (motion.matches || !codeAlreadyVisible(code)) return;
+    const rect = code.getBoundingClientRect();
+    const x = Math.max(48, Math.min(innerWidth - 48, rect.left + rect.width / 2));
+    const y = Math.max(72, Math.min(innerHeight - 56, rect.top + rect.height / 2));
+    const layer = document.createElement('div');
+    layer.className = 'race-finish-burst';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+    const spread = Math.min(118, 50 + rect.width / 3);
+    for (let i = 0; i < 14; i++) {
+      const particle = document.createElement('span');
+      const angle = (i + .25) * Math.PI / 7;
+      const dx = Math.cos(angle) * (spread + i % 3 * 13);
+      const dy = Math.sin(angle) * (47 + i % 3 * 12);
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      particle.style.background = colors[i % colors.length];
+      layer.append(particle);
+      particle.animate([
+        { transform: 'translate(0, 0) scale(.25)', opacity: 0 },
+        { transform: `translate(${dx * .72}px, ${dy * .8}px) rotate(40deg)`, opacity: 1, offset: .38 },
+        { transform: `translate(${dx}px, ${dy + 24}px) rotate(125deg) scale(.6)`, opacity: 0 }
+      ], { duration: 980, delay: i % 4 * 19, easing: 'ease-out', fill: 'both' });
+    }
+    setTimeout(() => layer.remove(), 1080);
+  }
+  // Defer first inspection until the station's own startup scripts have run.
+  document.addEventListener('DOMContentLoaded', () => setTimeout(watch, 0), { once: true });
+})();
+</script>
 </body></html>
