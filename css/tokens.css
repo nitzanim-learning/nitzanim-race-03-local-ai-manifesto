@@ -1,0 +1,34 @@
+:root[data-station="03"] {
+  color-scheme: light;
+  --station-bg: #f4f1ff;
+  --station-accent: #4634a8;
+  --station-glow: #a29bfe;
+  --text-primary: #21183d;
+  --card-bg: #fcfaff;
+  --paper: var(--station-bg);
+  --cream: var(--card-bg);
+  --ink: var(--text-primary);
+  --blue: var(--station-accent);
+  --red: #85204b;
+  --muted: #4c4163;
+  --line: #8270a6;
+  --success: #215741;
+  --focus: #5735a1;
+  --text: Assistant, Rubik, Arial, sans-serif;
+  --mono: 'Fira Code', ui-monospace, monospace;
+  --radius-lg: 22px;
+  --radius-md: 12px;
+  --touch: 48px;
+  --space-1: clamp(.4rem, 1vw, .65rem);
+  --space-2: clamp(.65rem, 2vw, 1rem);
+  --space-3: clamp(.9rem, 3vw, 1.6rem);
+  --motion-fast: 150ms;
+  --motion-normal: 230ms;
+}
+@font-face {
+  font-family: 'Fira Code';
+  src: url('./fira-code.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
