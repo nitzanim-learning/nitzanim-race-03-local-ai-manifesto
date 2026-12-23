@@ -112,6 +112,45 @@
     reverseFeedback.replaceChildren(heading,list,hint);reverseTried=true;checkButtons();syncAssistButtons();store();
   });
   showCase();
+  var editorGame=by('editor-game');
+  if(editorGame){
+    var editorCases=[
+      ['ישיבה של צוות בית הספר. איזה משפט מציע צעד שאפשר להתחיל כבר השבוע?',
+        ['אנחנו משנות את העולם!','משפט חזק, אבל עוד לא ברור מי עושה מה ומתי.'],
+        ['ביום רביעי נציע לצוות בית הספר ששתי תלמידות יציגו את הפרויקט בערב המגמה.','יש זמן, פעולה ולמי פונות. מה תעשו אם התשובה תהיה ״לא״?'],
+        ['צריך שיותר תלמידות ישתתפו.','המטרה ברורה. עכשיו חפשו מי יכולה לעשות מה כדי להתקדם.']],
+      ['עבודה בקבוצה בכיתה. איזה משפט נותן מקום לחברה שלא דיברה?',
+        ['בסבב הראשון של השיעור הבא, כל אחת מקבלת דקה להציע רעיון לפני שמצביעות.','אפשר לנסות את הכלל בשיעור הבא ולבדוק אם באמת שמעתן את כולן.'],
+        ['כולנו צריכות לדבר יותר!','הכוונה ברורה, אבל מה הקבוצה תשנה כדי לאפשר לכל אחת לדבר?'],
+        ['בהזדמנות נעשה משהו אחר.','עדיין חסרות פעולה והזדמנות ברורה. נסו למצוא צעד שאפשר לבדוק בשיעור.']],
+      ['הזמנה של תלמידות צעירות. איזה משפט מציע מקום להתחיל בלי להבטיח תוצאה?',
+        ['כל מי שתבוא תאהב תכנות.','אי אפשר לדעת מראש מה כל אחת תאהב. חפשו הזמנה להתנסות.'],
+        ['אנחנו יודעות שתכנות קל לכולן.','זו הבטחה שאי אפשר לבדוק מראש. איזה משפט מספר מה תעשו בפועל?'],
+        ['ביום חמישי בהפסקה נזמין תלמידות מכיתה ח׳ לכתוב איתנו שורת קוד אחת.','יש קהל, זמן וצעד קטן. המשפט מזמין להתנסות בלי להבטיח איך זה ירגיש.']]
+    ];
+    var editorIndex=0, editorOptions=by('editor-options'), editorFeedback=by('editor-feedback');
+    var editorNext=by('editor-next');
+    var drawEditor=function(){
+      var scene=editorCases[editorIndex];
+      by('editor-situation').textContent=(editorIndex+1)+' מתוך '+editorCases.length+' · '+scene[0];
+      editorOptions.setAttribute('aria-label',by('editor-situation').textContent);
+      editorFeedback.textContent='';
+      editorOptions.replaceChildren.apply(editorOptions,scene.slice(1).map(function(option){
+        var button=document.createElement('button'); button.type='button'; button.className='quiet';
+        button.textContent=option[0]; button.setAttribute('aria-pressed','false');
+        button.addEventListener('click',function(){
+          Array.from(editorOptions.children).forEach(function(choice){choice.setAttribute('aria-pressed', String(choice===button));});
+          editorFeedback.textContent=option[1];
+        });
+        return button;
+      }));
+      editorNext.textContent=editorIndex===editorCases.length-1?'חזרו למצב הראשון':'עברו למצב הבא';
+    };
+    editorNext.addEventListener('click',function(){
+      editorIndex=(editorIndex+1)%editorCases.length; drawEditor(); editorOptions.firstElementChild.focus();
+    });
+    editorGame.hidden=false; drawEditor();
+  }
   function known(map,key){return Object.prototype.hasOwnProperty.call(map,key);}
   function join(items){return items.length<2?items.join(''):items.slice(0,-1).join(', ')+' ו'+items[items.length-1];}
   function settings(){return {tone:by('tone').value,audience:by('audience').value,values:valueBoxes.filter(function(box){return box.checked;}).map(function(box){return box.value;}),topic:topic,draft:draft.value.trim()};}
