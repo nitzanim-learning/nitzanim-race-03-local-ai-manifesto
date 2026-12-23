@@ -94,6 +94,10 @@ html[data-demo] #staff-release {display:none;}
 .station-more summary {display:list-item;padding-block:.6rem;color:#39256f;font-weight:800;cursor:pointer;}
 .station-more > p:last-child {margin-block-end:.8rem;}
 .station-more .prompt, .station-more .choices {margin-block:.6rem;}
+#editor-options {display:grid;gap:.5rem;}
+#editor-options .quiet {width:100%;text-align:start;white-space:normal;}
+#editor-options [aria-pressed="true"] {box-shadow:inset 0 0 0 2px #39256f;background:#f1e9ff;}
+#editor-next {margin-block-end:.8rem;}
 .proof .station-more {margin:0;border:0;border-radius:0;padding:0;}
 #desk-title,#builder-options {scroll-margin-block-start:1.2rem;}
 .section-head .v5-kicker,.reflection .v5-kicker {margin:0 0 .15rem;color:#543c89;}
