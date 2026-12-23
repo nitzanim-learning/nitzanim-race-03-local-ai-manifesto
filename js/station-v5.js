@@ -150,6 +150,27 @@
       editorIndex=(editorIndex+1)%editorCases.length; drawEditor(); editorOptions.firstElementChild.focus();
     });
     editorGame.hidden=false; drawEditor();
+    var actionForm=by('action-lab-form');
+    if(actionForm){
+      var actionPreview=by('action-lab-preview'), actionStatus=by('action-lab-status');
+      var actionFields=[['action-do','action-view-step',80],['action-when','action-view-time',40],['action-proof','action-view-signal',80]];
+      actionForm.addEventListener('submit',function(e){
+        e.preventDefault();
+        var lines=actionFields.map(function(field){return by(field[0]).value.trim().slice(0,field[2]);});
+        var missing=lines.indexOf('');
+        if(missing!==-1){actionPreview.hidden=true; actionStatus.textContent='השלימו את כל שלוש השורות כדי לראות את הכרטיס.'; by(actionFields[missing][0]).focus(); return;}
+        actionFields.forEach(function(field,i){by(field[1]).textContent=lines[i];});
+        actionPreview.hidden=false; actionStatus.textContent='כרטיס הניסוי מוכן. קראו אותו יחד: האם תוכלו להתחיל כבר השבוע?';
+      });
+      actionForm.addEventListener('input',function(){
+        if(actionPreview.hidden)return;
+        actionPreview.hidden=true; actionStatus.textContent='שיניתן את הכרטיס. אפשר להציג את הגרסה המעודכנת.';
+      });
+      actionForm.addEventListener('reset',function(){
+        actionPreview.hidden=true; actionStatus.textContent='הכרטיס נוקה.';
+        actionFields.forEach(function(field){by(field[1]).textContent='';});
+      });
+    }
   }
   function known(map,key){return Object.prototype.hasOwnProperty.call(map,key);}
   function join(items){return items.length<2?items.join(''):items.slice(0,-1).join(', ')+' ו'+items[items.length-1];}
