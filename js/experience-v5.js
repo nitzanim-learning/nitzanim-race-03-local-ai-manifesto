@@ -10,9 +10,10 @@
   function updateTimer() {
     var raw = read('team_name') && read('team_name') === read('hub_registered_team') ? read('start_time') : '', start = /^\d+$/.test(raw) ? Number(raw) : Date.parse(raw);
     if (start > 0 && start < 1e12) start *= 1000;
-    var valid = Number.isFinite(start) && start > 0;
-    by('race-timer').hidden = !valid;
-    if (!valid) return;
+    var valid = Number.isFinite(start) && start > 0 && start <= Date.now();
+    var allSaved = window.RaceFreeEntry?.showLocalFinish(valid);
+    by('race-timer').hidden = !valid || allSaved;
+    if (!valid || allSaved) { by('race-elapsed').textContent = ''; return; }
     var total = Math.max(0, Math.floor((Date.now() - start) / 1000));
     var two = function (n) { return String(n).padStart(2, '0'); };
     by('race-elapsed').textContent = two(Math.floor(total / 3600)) + ':' + two(Math.floor(total / 60) % 60) + ':' + two(total % 60);
@@ -20,6 +21,7 @@
   var nickname = read('team_name').trim().slice(0, 100);
   if (nickname) by('team-welcome').textContent = 'היי, ' + nickname + '! אני ניצי. ברוכות הבאות למכבש.';
   updateTimer(); setInterval(updateTimer, 1000);
+  ['race:station-complete', 'pageshow', 'storage'].forEach(function (event) { window.addEventListener(event, updateTimer); });
   window.addEventListener('race:registration', function () {
     var newName = read('team_name').trim().slice(0, 100);
     if (newName) by('team-welcome').textContent = 'היי, ' + newName + '! אני ניצי. ברוכות הבאות למכבש.';
