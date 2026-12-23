@@ -249,6 +249,7 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await page.getByRole('button',{name:/צרו מניפסט/}).click();
   await expect(page.locator('#comparison')).toBeVisible();
   await expect(page.locator('#compare-before-visual')).toHaveText(before);
+  await expect(page.locator('#comparison-choices')).toHaveText('שיניתן בחירה אחת: סגנון: מעורר השראה (לפני); נועז (אחרי)');
   const sliderDetails = page.locator('#slider-options');
   if (await sliderDetails.count()) await sliderDetails.locator('summary').click();
   const slider = page.locator('#compare-range');
@@ -272,6 +273,7 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await page.reload();
   await expect(page.locator('#comparison')).toBeVisible();
   await expect(page.locator('#compare-before-visual')).toHaveText(before);
+  await expect(page.locator('#comparison-choices')).toHaveText('שיניתן בחירה אחת: סגנון: מעורר השראה (לפני); נועז (אחרי)');
   await expect(page.locator('#global-finish')).toBeHidden();
   await page.locator('#confirm').check();
   await page.locator('#finish-button').click();
