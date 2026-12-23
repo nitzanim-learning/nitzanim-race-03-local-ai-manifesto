@@ -283,6 +283,31 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(page.locator('#compare-before-visual')).toHaveText(before);
   await expect(page.locator('#comparison-choices')).toHaveText('שיניתן בחירה אחת: סגנון: מעורר השראה (לפני); נועז (אחרי)');
   await expect(page.locator('#global-finish')).toBeHidden();
+  const editor = page.locator('#editor-game');
+  await editor.locator('summary').click();
+  const editorialOptions = editor.locator('#editor-options button');
+  await editorialOptions.first().click();
+  await expect(editorialOptions.first()).toHaveAttribute('aria-pressed','true');
+  await expect(editor.locator('#editor-feedback')).toContainText('מי עושה מה ומתי');
+  await editorialOptions.nth(1).click();
+  await expect(editorialOptions.first()).toHaveAttribute('aria-pressed','false');
+  await expect(editor.locator('#editor-feedback')).toContainText('זמן, פעולה ולמי פונות');
+  if (process.env.CAPTURE_EDITOR) {
+    await editor.evaluate(n=>n.scrollIntoView({block:'center'}));
+    await page.screenshot({path:`/downloads/manifesto-editor-${info.project.name}.png`,animations:'disabled'});
+  }
+  await editor.locator('#editor-next').click();
+  await expect(editorialOptions.first()).toBeFocused();
+  await expect(editor.locator('#editor-situation')).toContainText('2 מתוך 3');
+  await editorialOptions.first().press('Enter');
+  await expect(editor.locator('#editor-feedback')).toContainText('שמעתן את כולן');
+  await editor.locator('#editor-next').click();
+  await expect(editor.locator('#editor-situation')).toContainText('3 מתוך 3');
+  await editorialOptions.nth(2).click();
+  await expect(editor.locator('#editor-feedback')).toContainText('בלי להבטיח');
+  await axe(page); await layout(page);
+  await expect(page.locator('#compare-after')).toHaveText(after);
+  await expect(page.locator('#pass')).toBeHidden();
   await page.locator('#confirm').check();
   await page.locator('#finish-button').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
