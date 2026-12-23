@@ -218,7 +218,7 @@ test('registered nickname and permanent QR-map path stay available',async({page}
 
 test('only the new compact shell is in the build',async()=>{
   const sw=await readFile(new URL('../../sw.js',import.meta.url),'utf8');
-  expect(sw).toContain('design-lab-v1');
+  expect(sw).toContain('design-lab-v2');
   expect(sw).not.toMatch(/transformers|model-worker|race03-model-runtime/);
 });
 
@@ -234,4 +234,61 @@ test('the paper instructions are readable without JavaScript',async({browser},in
     await expect(page.locator('#planner')).toBeHidden();
     await expect(page.locator('body > .race-return-map')).toBeVisible();
   } finally { await context.close(); }
+});
+
+test('optional four-unit round after pass is playable offline with no race side effects',async({page,context},info)=>{
+  await page.addInitScript(({key})=>{
+    if(sessionStorage.getItem('bonus-fixture'))return;
+    sessionStorage.setItem('bonus-fixture','1');
+    localStorage.setItem(key+'station03_complete','true');
+    localStorage.setItem(key+'station03_pass','1');
+    localStorage.setItem(key+'team_name','מעבדת בדיקה');
+    localStorage.setItem(key+'hub_registered_team','מעבדת בדיקה');
+    localStorage.setItem(key+'start_time',String(Date.now()-10000));
+  },{key});
+  await page.goto(base);
+  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+  const summary=page.locator('#bonus-round summary');
+  const card=id=>page.locator(`[data-bonus-card="${id}"]`);
+  const code=page.locator('#pass-code');
+  const clock=page.locator('#race-timer');
+  const state=()=>page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('nitzanim_v1_')).sort());
+  await expect(code).toHaveText('NIZ-3R6');
+  await expect(page.locator('#next-station')).toBeVisible();
+  await expect(page.locator('#bonus-round')).not.toHaveAttribute('open');
+  await expect(page.locator('#bonus-cards button')).toHaveCount(0);
+  await expect(summary).toBeVisible();
+  const stored=await state();
+  await context.setOffline(true);
+  const response=await page.reload({waitUntil:'domcontentloaded'});
+  expect(response?.fromServiceWorker()).toBe(true);
+  await expect(page.locator('#offline-status')).toBeVisible();
+  await summary.press('Enter');
+  await expect(page.locator('#bonus-cards button')).toHaveCount(4);
+  await expect(page.locator('#bonus-round')).toContainText('אם שעון המרוץ פועל, הוא ממשיך לספור');
+  await page.locator('#bonus-check').click();
+  await expect(page.locator('#bonus-feedback li')).toHaveCount(3);
+  await card('sign').click(); await card('table').click();
+  await expect(page.locator('#bonus-cost')).toHaveText('5 מתוך 4');
+  await page.locator('#bonus-check').click();
+  await expect(page.locator('#bonus-feedback')).toContainText('התקציב הוא 4 יחידות. בחרתן 5.');
+  await card('sign').press('Enter'); await card('cards').click(); await card('arrow').click();
+  await expect(card('arrow')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#bonus-cost')).toHaveText('4 מתוך 4');
+  await page.locator('#bonus-check').click();
+  await expect(page.locator('#bonus-result')).toHaveText('עובד! כל שלוש הדרישות נכנסות ב־4 יחידות.');
+  await expect(page.locator('#bonus-result')).toBeFocused();
+  await expect(code).toHaveText('NIZ-3R6');
+  const tick=await clock.textContent();
+  await expect.poll(()=>clock.textContent()).not.toBe(tick);
+  await expect(page.locator('body > .race-return-map')).toHaveAttribute('href',`${paths.map}#stations-heading`);
+  await axe(page);
+  await capture(page,info,'bonus-personal-plan','#bonus-round');
+  await capture(page,info,'bonus-personal-result','#bonus-cards');
+  await page.locator('#bonus-reset').click();
+  await expect(card('cards')).toBeFocused();
+  await expect(card('arrow')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#bonus-review')).toBeHidden();
+  expect(await state()).toEqual(stored);
+  expect(posts).toEqual([]);
 });
