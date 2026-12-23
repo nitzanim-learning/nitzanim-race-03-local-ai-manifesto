@@ -36,38 +36,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Detect active V4 page
-        id: v4
-        run: |
-          if grep -Fq 'js/v4.js' index.html; then echo active=true >> "$GITHUB_OUTPUT"; fi
-      - if: steps.v4.outputs.active == 'true'
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
-      - if: steps.v4.outputs.active == 'true'
-        run: npm ci
-      - if: steps.v4.outputs.active == 'true'
-        run: npm run lint
-      - if: steps.v4.outputs.active == 'true'
-        run: npm run build
-      - if: steps.v4.outputs.active == 'true'
-        run: npx playwright install --with-deps chromium
-      - if: steps.v4.outputs.active == 'true'
-        run: npm test
-      - if: ${{ !cancelled() && steps.v4.outputs.active == 'true' }}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: station03-playwright
           path: playwright-report
-      - if: steps.v4.outputs.active == 'true'
-        name: Check referenced links
+      - name: Check referenced links
         uses: lycheeverse/lychee-action@v2
         with:
           args: --root-dir '${{ github.workspace }}' --max-retries 2 --timeout 15 --no-progress './README.md' './site/index.html'
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, qa]
     runs-on: ubuntu-latest
     concurrency:
       group: github-pages
