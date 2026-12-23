@@ -105,6 +105,10 @@ html[data-demo] #staff-release {display:none;}
 #action-lab-preview {padding:.55rem .8rem;background:#efe8ff;border-radius:10px;}
 #action-lab-preview dt {font-weight:800;}
 #action-lab-preview dd {margin:0 0 .4rem;overflow-wrap:anywhere;}
+#peer-read-form fieldset {display:grid;gap:.25rem;margin-block:.6rem;border:1px solid #a08ac8;border-radius:.65rem;}
+#peer-read-form label {display:flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer;}
+#peer-read-result:not(:empty) {padding:.5rem .65rem;background:#efe8ff;border-radius:.55rem;}
+#peer-read input {width:1.2rem;height:1.2rem;accent-color:#5136a5;}
 .proof .station-more {margin:0;border:0;border-radius:0;padding:0;}
 #desk-title,#builder-options {scroll-margin-block-start:1.2rem;}
 .section-head .v5-kicker,.reflection .v5-kicker {margin:0 0 .15rem;color:#543c89;}
