@@ -20,3 +20,15 @@ export function checkPlan(ids, stage = 0) {
   const missing = needs.filter(need => !usable.some(card => card.helps.includes(need.id)));
   return {cost, blocked, missing, ok: cost <= budget && !blocked && missing.length === 0};
 }
+
+export const bonusBudget = 4;
+export const bonusCards = Object.freeze([
+  ...cards.filter(card => ['cards','table','sign'].includes(card.id)),
+  {id:'arrow', title:'חץ על מעמד', cost:1, helps:['route'], detail:'מפנות מעבר ומציבות חץ בצדו, בלי להצמיד דבר לרצפה.'},
+]);
+export function checkBonus(ids) {
+  const chosen = bonusCards.filter(card => ids.includes(card.id));
+  const cost = chosen.reduce((total, card) => total + card.cost, 0);
+  const missing = needs.filter(need => !chosen.some(card => card.helps.includes(need.id)));
+  return {cost, missing, ok:cost <= bonusBudget && missing.length === 0};
+}

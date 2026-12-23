@@ -1,4 +1,4 @@
-import { budget, cards, needs, checkPlan } from './design-rules.mjs';
+import { budget, cards, needs, checkPlan, bonusBudget, bonusCards, checkBonus } from './design-rules.mjs';
 
 const by = id => document.getElementById(id);
 const game = by('planner');
@@ -216,3 +216,48 @@ const keepReturn = dialog => {
 };
 new MutationObserver(changes => { for (const {target} of changes) keepReturn(target); }).observe(document.body, {subtree:true,attributes:true,attributeFilter:['open']});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => { /* Optional offline shell. */ });
+
+// This board is independent of completion, the race clock and saved progress.
+const bonus = by('bonus-round');
+bonus.addEventListener('toggle', () => {
+  if (!bonus.open || !by('bonus-board').hidden) return;
+  const selected = new Set(), controls = new Map();
+  const renderBonus = () => {
+    const {cost} = checkBonus([...selected]);
+    const used = by('bonus-cost');
+    used.textContent = `${cost} מתוך ${bonusBudget}`;
+    used.dataset.over = String(cost > bonusBudget);
+    for (const [id, {button,state}] of controls) {
+      button.setAttribute('aria-pressed',String(selected.has(id)));
+      state.textContent = selected.has(id) ? 'נבחר' : 'לבחירה';
+    }
+    by('bonus-review').hidden = true;
+  };
+  for (const card of bonusCards) {
+    const button = make('button','',by('bonus-cards'));
+    button.type = 'button'; button.className = 'equipment'; button.dataset.bonusCard = card.id;
+    make('strong',card.title,button);
+    make('span',card.cost === 1 ? 'יחידה אחת' : `${card.cost} יחידות`,button).className = 'price';
+    make('span',card.detail,button).className = 'card-detail';
+    const state = make('span','',button); state.className = 'card-state'; state.setAttribute('aria-hidden','true');
+    controls.set(card.id,{button,state});
+    button.addEventListener('click', () => {
+      if (!selected.delete(card.id)) selected.add(card.id);
+      renderBonus();
+    });
+  }
+  by('bonus-check').addEventListener('click', () => {
+    const {cost,missing,ok} = checkBonus([...selected]);
+    const result = by('bonus-result'), feedback = by('bonus-feedback');
+    feedback.replaceChildren();
+    result.textContent = ok ? 'עובד! כל שלוש הדרישות נכנסות ב־4 יחידות.' : 'עוד תיקון קטן והתכנית תעבוד:';
+    if (cost > bonusBudget) make('li',`התקציב הוא ${bonusBudget} יחידות. בחרתן ${cost}.`,feedback);
+    for (const need of missing) make('li',`חסר: ${need.label}.`,feedback);
+    if (ok) make('li','החץ מכוון לעמדה, הכרטיסים נותנים הסבר כתוב, והחומרים נשארים ליד שפת השולחן.',feedback);
+    by('bonus-review').hidden = false;
+    result.focus();
+  });
+  by('bonus-reset').addEventListener('click', () => { selected.clear(); renderBonus(); controls.values().next().value.button.focus(); });
+  renderBonus();
+  by('bonus-board').hidden = false;
+});

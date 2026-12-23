@@ -48,6 +48,10 @@ button{cursor:pointer}button:disabled{cursor:not-allowed}
 .actions{display:flex;gap:.48rem 1rem;align-items:center;flex-wrap:wrap;margin-block:.85rem .45rem}
 .check-result p{font-weight:800;margin:.1rem 0}.check-result ul{margin:.3rem 0;padding-inline-start:1.15rem}.check-result [data-missing="true"]{font-weight:700}
 .ready p{margin:.1rem 0 .65rem}.tips{margin-block-start:1rem}.tips summary,.race-map summary,.paper-link summary{cursor:pointer;font-weight:750}
+.bonus{border:1px solid var(--line);border-radius:.7rem;padding:.2rem .75rem .55rem;background:#f5faf2}
+.bonus summary{min-block-size:44px;padding-block:.6rem;color:var(--forest)}
+.bonus-brief{max-inline-size:58ch}.bonus .bonus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:850px){.bonus .bonus-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .race-map ol{display:grid;gap:.35rem;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0}
 .race-map li{border:1px solid var(--line);border-radius:.4rem;padding:.35rem;line-height:1.3}.race-map li small{display:block;margin-top:.25rem;font-size:.72rem}.race-map li[data-saved="true"]{background:var(--leaf)}
 .pass-code{display:inline-block;border:2px dashed var(--forest);padding:.35rem .75rem;border-radius:.5rem;background:var(--leaf);font:800 1.4rem/1.2 system-ui,sans-serif;letter-spacing:.12em}.letter-hint strong{font-size:1.5em}

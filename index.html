@@ -68,7 +68,17 @@
     <p>הראו למדריכה את קוד המעבר:</p><p class="pass-code" id="pass-code" dir="ltr"></p>
     <p class="letter-hint">שמרו את האות הסודית לסוף: <strong aria-label="אות נסתרת: צ">צ</strong></p>
     <div class="actions"><a class="primary" id="next-station" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ ←</a><a href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a></div>
-    <details class="tips"><summary>עוד מחשבה (רשות)</summary><p>מי שמגיעה לעמדה עדיין עשויה להזדקק לדבר שלא חשבנו עליו. מה הייתן שואלות אותה? אם שעון המרוץ פועל, הוא ממשיך לספור.</p></details>
+    <details class="tips bonus" id="bonus-round">
+      <summary>סבב רשות: התכנית ב־4 יחידות</summary>
+      <p>אפשר להמשיך למפה מיד. הקוד כבר פתוח. אם שעון המרוץ פועל, הוא ממשיך לספור.</p>
+      <p class="bonus-brief">נשארתן בחדר בלי סרט על הרצפה, אבל יחידת ציוד אחת עברה לעמדה אחרת. שמרו על מעבר ברור, הסבר כתוב וחומרים בהישג יד, עד 4 יחידות.</p>
+      <div id="bonus-board" hidden>
+        <div class="budget"><p>ציוד שנבחר: <strong id="bonus-cost" dir="auto">0 מתוך 4</strong></p></div>
+        <div class="card-grid bonus-grid" id="bonus-cards" role="group" aria-label="ציוד לסבב הרשות"></div>
+        <div class="actions"><button class="primary" id="bonus-check" type="button">בדקו את התכנית</button><button class="quiet" id="bonus-reset" type="button">נקו בחירות</button></div>
+        <div id="bonus-review" class="check-result" hidden><p id="bonus-result" tabindex="-1"></p><ul id="bonus-feedback"></ul></div>
+      </div>
+    </details>
   </section>
   <details class="panel paper-link" id="paper-tools"><summary>גרסת נייר למקרה שאין חיבור</summary><p>מדריכה: פתחי את הגרסה מראש להדפסה. עבודה בדף לא רושמת זמן או השלמה.</p><button class="quiet" type="button" id="print-paper">הדפיסו את דף המשימה</button></details>
   <section id="paper-kit" aria-labelledby="paper-title">
