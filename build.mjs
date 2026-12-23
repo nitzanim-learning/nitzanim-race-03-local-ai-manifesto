@@ -1,11 +1,12 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { optimize } from 'svgo';
-
-await mkdir('site', { recursive: true });
-for (const file of ['index.html', 'press.css', 'press.js', 'sw.js', 'FONT-LICENSES.txt', 'FIRA-CODE-LICENSE.txt', 'css', 'js', 'data']) {
-  await cp(file, `site/${file}`, { recursive: true });
+const assets = ['index.html','sw.js','FONT-LICENSES.txt','css/design-lab.css','css/race-free-entry.css','css/race-assist.css','css/nitzanim-official.png','css/nitzi-v5.svg','css/secular-one-he.woff2','js/design-rules.mjs','js/design-lab.mjs','js/race-free-entry.js','js/race-assist.js'];
+await rm('site', {recursive:true,force:true});
+for (const file of assets) {
+  const to = `site/${file}`;
+  await mkdir(dirname(to), {recursive:true});
+  await cp(file,to);
 }
-const entry = 'site/index.html';
-const html = await readFile(entry, 'utf8');
-const optimized = html.replace(/<svg\b[\s\S]*?<\/svg>/g, svg => optimize(svg, {multipass:true, js2svg:{pretty:false}, plugins:[{ name:'preset-default', params:{overrides:{cleanupIds:false}} }]}).data);
-await writeFile(entry, optimized);
+const page = await readFile('site/index.html','utf8');
+await writeFile('site/index.html',page.replace(/<svg\b[\s\S]*?<\/svg>/g, svg => optimize(svg, {multipass:true, plugins:[{name:'preset-default',params:{overrides:{cleanupIds:false}}}]}).data));
