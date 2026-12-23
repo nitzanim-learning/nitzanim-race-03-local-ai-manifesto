@@ -9,6 +9,7 @@ export default defineConfig({
     launchOptions: process.env.CHROME_BIN ? {executablePath: process.env.CHROME_BIN} : {},
   },
   projects: [
+    {name: 'mobile-320', use: {viewport: {width: 320, height: 700}, isMobile: true, hasTouch: true}},
     {name: 'mobile-375', use: {viewport: {width: 375, height: 812}, isMobile: true, hasTouch: true}},
     {name: 'desktop-1440', use: {viewport: {width: 1440, height: 1000}}},
   ],
