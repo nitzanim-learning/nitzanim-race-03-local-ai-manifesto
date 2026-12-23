@@ -173,6 +173,20 @@
         <p id="action-lab-status" role="status"></p>
       </form>
       <dl id="action-lab-preview" hidden><div><dt>ננסה</dt><dd id="action-view-step"></dd></div><div><dt>מתי</dt><dd id="action-view-time"></dd></div><div><dt>נבדוק</dt><dd id="action-view-signal"></dd></div></dl>
+      <details class="station-more" id="peer-read" hidden>
+        <summary>העבירו לקוראת נוספת (רשות)</summary>
+        <p>תני למישהי שלא כתבה את הכרטיס לקרוא אותו בקול. מה היא מצליחה להסביר בלי שתצטרכי להוסיף בעל פה?</p>
+        <form id="peer-read-form" autocomplete="off">
+          <fieldset><legend>סמני רק את מה שהיה ברור מהכרטיס</legend>
+            <label><input type="checkbox" data-peer-check="0"> אני יכולה להגיד מה נעשה.</label>
+            <label><input type="checkbox" data-peer-check="1"> ברור לי מתי נתחיל.</label>
+            <label><input type="checkbox" data-peer-check="2"> אני יודעת מה נראה אם זה יעבוד.</label>
+          </fieldset>
+          <button class="quiet" type="submit">הציעו את הצעד הבא</button>
+          <p id="peer-read-result" role="status"></p>
+          <button class="quiet" type="button" id="peer-read-edit" hidden>חזרו לשורה שכדאי לחדד</button>
+        </form>
+      </details>
     </details>
   </details>
     <details class="station-more" id="advanced" hidden><summary>אפשרויות מתקדמות</summary>
