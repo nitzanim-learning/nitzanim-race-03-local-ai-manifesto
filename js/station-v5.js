@@ -137,7 +137,7 @@
     syncAssistButtons();
     by('save-status').textContent=edition&&saved===edition.text?'המניפסט הזה נשמר לתעודה במכשיר הזה.':edition&&locked&&saved?'לתעודה שמור המניפסט הקודם עד שתאשרו את הגרסה הזו.':'';
   }
-  function store(){var s=settings();s.draft=safeDraft(s.draft);gate.set(stateKey,JSON.stringify({settings:s,edition:edition,lastText:lastText,beforeText:beforeText,reverseIndex:reverseIndex,reverseTried:reverseTried}));}
+  function store(){var s=settings();s.draft=safeDraft(s.draft);gate.set(stateKey,JSON.stringify({settings:s,edition:edition,lastText:lastText,beforeText:beforeText,pastChoices:pastChoices,reverseIndex:reverseIndex,reverseTried:reverseTried}));}
   function changed(){
     stop();v5.silence();edition=null;assistStage=0;by('results').hidden=true;model.hidden=true;by('model-note').hidden=true;
     by('values-error').hidden=true;by('draft-error').hidden=true;draft.removeAttribute('aria-invalid');
@@ -178,12 +178,31 @@
     return [audiences[s.audience].opening,(s.tone==='bold'?'אנחנו דורשות ':'אנחנו בוחרות ')+action+'.',topicActions[s.topic]||topicDefault[s.audience],tones[s.tone].closer];
   }
   function withIdea(text,idea){return text+(idea?'\n\nהרעיון שלנו: '+idea:'');}
+  var pastChoices=null, lastChoices=null;
+  var comparisonNote=document.createElement('p');
+  comparisonNote.id='comparison-choices';comparisonNote.hidden=true;
+  by('compare-title').after(comparisonNote);
+  function editionChoices(s){return {tone:s.tone,audience:s.audience,values:s.values.slice()};}
+  function validChoices(s){
+    return s&&known(tones,s.tone)&&known(audiences,s.audience)&&Array.isArray(s.values)&&s.values.length<=3&&s.values.every(function(key){return known(values,key);});
+  }
+  function paintChoiceDifference(){
+    var current=edition.choices, changes=[];
+    if(validChoices(pastChoices)&&validChoices(current)&&!edition.device){
+      if(pastChoices.tone!==current.tone)changes.push('סגנון: '+tones[pastChoices.tone].label+' (לפני); '+tones[current.tone].label+' (אחרי)');
+      if(pastChoices.audience!==current.audience)changes.push('קהל: '+audiences[pastChoices.audience].label+' (לפני); '+audiences[current.audience].label+' (אחרי)');
+      var showValues=function(keys){return keys.map(function(key){return values[key].label;}).join(', ');};
+      if(pastChoices.values.join()!==current.values.join())changes.push('ערכים: '+showValues(pastChoices.values)+' (לפני); '+showValues(current.values)+' (אחרי)');
+    }
+    comparisonNote.hidden=!changes.length;
+    comparisonNote.textContent=changes.length ? (changes.length===1?'שיניתן בחירה אחת: ':'שיניתן כמה בחירות: ')+changes.join(' | ') : '';
+  }
   function paint(focus,animated){
     var s=settings();
     by('results-title').textContent='השוו בין שתי גרסאות';
     by('result-tags').textContent=tones[s.tone].label+' / '+s.values.map(function(key){return values[key].label;}).join(' · ');
     by('statement').textContent=edition.text;v5.printPoster(edition.poster,animated);by('export-status').textContent='';
-    v5.compare(beforeText,edition.text);if(compareInstruction)compareInstruction.hidden=!by('comparison').hidden;
+    v5.compare(beforeText,edition.text);paintChoiceDifference();if(compareInstruction)compareInstruction.hidden=!by('comparison').hidden;
     by('reverse').hidden=false;checkButtons();
     by('results').hidden=false;by('results').querySelector('.pair').hidden=false;model.hidden=!canEnhance();by('model-note').hidden=model.hidden;if(advanced)advanced.hidden=model.hidden;syncFinal();
     if(focus)by('results-title').focus();
@@ -245,10 +264,17 @@
     var error=s.draft&&engine.issue(s.draft);
     if(error){by('draft-error').textContent=error;by('draft-error').hidden=false;draft.setAttribute('aria-invalid','true');draft.focus();return;}
     stop();resetConfirmation();
-    setEdition({text:withIdea(linesFor(s).join(' '),s.draft),poster:tones[s.tone].poster,device:''});
+    setEdition({text:withIdea(linesFor(s).join(' '),s.draft),poster:tones[s.tone].poster,device:'',choices:editionChoices(s)});
     fastMode();ui.reveal(by('results'),function(){if(edition)paint(true,true);});store();
   });
-  function setEdition(candidate){if(candidate.text!==lastText){beforeText=lastText;lastText=candidate.text;}edition=candidate;}
+  function setEdition(candidate){
+    if(candidate.text!==lastText){
+      beforeText=lastText;
+      pastChoices=edition&&edition.text===lastText ? (edition.choices||null) : (lastChoices||null);
+      lastText=candidate.text;
+    }
+    lastChoices=candidate.choices||null;edition=candidate;
+  }
   model.addEventListener('click',function(){
     if(!edition)return;
     if(job){stop();if(edition.device)setMode('AI מקומי','הניסיון הופסק. הגרסה שכבר יצרתן נשארה.');else fastMode('הניסיון הופסק. המניפסט המהיר עדיין זמין.');return;}
@@ -295,13 +321,14 @@
     topic=known(topicActions,s.topic)?s.topic:'';draft.value=safeDraft(s.draft);
     function safeComparison(text){return typeof text==='string'&&text.length<=800&&!engine.issue(text)?text:'';}
     beforeText=safeComparison(stored.beforeText);lastText=safeComparison(stored.lastText);
+    pastChoices=validChoices(stored.pastChoices)?stored.pastChoices:null;
     if(Number.isInteger(stored.reverseIndex)&&reverseCases[stored.reverseIndex])reverseIndex=stored.reverseIndex;
     reverseTried=stored.reverseTried===true;
     if(reverseTried)reverseFeedback.textContent='שלב 3 הושלם. אפשר לנחש שוב או להמשיך לשלב 4: שוחחו על המשפט שבחרתן.';
     showCase();
     var prior=stored.edition;
     if(settings().values.length&&prior&&typeof prior.text==='string'&&prior.text.length<=800&&typeof prior.poster==='string'&&prior.poster.length<=100&&['','webgpu','wasm'].includes(prior.device)&&!engine.issue(prior.text)){
-      edition=prior;lastText=prior.text;paint(false,false);
+      edition=prior;lastText=prior.text;lastChoices=validChoices(prior.choices)?prior.choices:null;paint(false,false);
       if(edition.device)setMode('AI מקומי','הגרסה שבחר המודל המקומי נשמרה במכשיר.');else fastMode();
     }
   }
