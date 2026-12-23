@@ -1,297 +1,93 @@
-<!doctype html><html lang="he" dir="rtl" data-station="03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4f1ff"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%234634a8'/%3E%3Cpath d='M24 2 L29 19 L46 24 L29 29 L24 46 L19 29 L2 24 L19 19Z' fill='%23fff'/%3E%3C/svg%3E"><title>מכבש המניפסטים של ניצנים</title>
-<link rel="stylesheet" href="./css/race-assist.css">
-<link rel="stylesheet" href="./css/race-practice.css">
-<script src="./js/race-practice.js" defer></script>
-<script src="./js/race-assist.js"></script><link rel="stylesheet" href="./press.css"><link rel="stylesheet" href="./js/prompt-builder.css"><link rel="stylesheet" href="./css/tokens.css"><link rel="stylesheet" href="./css/v4.css"><link rel="stylesheet" href="./css/v5.css"><script defer src="./js/v4.js"></script><script defer src="./js/ai-engine-v4.js"></script><script defer src="./js/experience-v5.js"></script><script defer src="./js/station-v5.js"></script>
-<style>
-  .race-finish-link {
-    display: inline-flex;
-    max-inline-size: 100%;
-    min-block-size: 44px;
-    align-items: center;
-    margin-inline-start: .5rem;
-    padding-inline: .35rem;
-    color: var(--station-accent);
-    text-decoration: underline;
-    text-underline-offset: .22em;
-    font-weight: 700;
-    vertical-align: middle;
-  }
-  .race-finish-link { display: none; }
-  body:has(#pass-code:not([hidden]):not(:empty)) .race-finish-link { display: inline-flex; }
-  .race-finish-burst { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
-  .race-finish-burst span { position: absolute; width: 10px; height: 10px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-  @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
-</style>
+<!doctype html>
+<html lang="he" dir="rtl" data-station="03">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8f1">
+<title>מעבדת הפתרונות | תחנה 03 | ניצנים</title>
+<link rel="icon" href="./css/nitzi-v5.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./css/design-lab.css">
+<noscript><style>#paper-kit{display:block;padding:1rem}#paper-tools,#start-task,[data-race-entry]{display:none}</style></noscript>
 <link rel="stylesheet" href="./css/race-free-entry.css">
+<link rel="stylesheet" href="./css/race-assist.css">
+<script src="./js/race-assist.js" defer></script>
 <script src="./js/race-free-entry.js" defer></script>
-
-<style>
-  .race-return-map {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .35em;
-    min-block-size: 44px;
-    padding: .28em .78em;
-    border: 1px solid #b8a7dc;
-    border-radius: 999px;
-    background: #fff;
-    color: #281b54;
-    box-shadow: 0 2px 7px #0e092d40;
-    font: 700 .9rem/1.15 system-ui, sans-serif;
-    text-decoration: none;
-  }
-  .race-return-map:hover { background: #f4efff; color: #281b54; }
-  .race-return-map:focus-visible { outline: 3px solid #6844b8; outline-offset: 2px; }
-  body > .race-return-map {
-    position: fixed;
-    inset-block-end: max(.5rem, env(safe-area-inset-bottom));
-    inset-inline-end: max(.5rem, env(safe-area-inset-left));
-    z-index: 40;
-  }
-  dialog > .race-return-map { margin-block-start: .6rem; }
-  @media print { .race-return-map { display: none; } }
-  .race-clock-finish { margin-block: .35rem .65rem; padding: .45rem .7rem; border: 1px solid currentColor; border-radius: .65rem; max-inline-size: 37rem; font-size: .88rem; }
-  .race-clock-finish a { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .13em; }
-  .race-clock-finish[hidden], #race-timer[hidden] { display: none !important; }
-</style>
-</head><body>
-<header class="mast wrap"><button class="mark race-official-brand" id="staff-trigger" aria-describedby="staff-hint" aria-label="סמל מכבש ניצנים, גישת מדריכה בלחיצה ארוכה או עם Enter או רווח" type="button"><img src="./css/nitzanim-official.png" alt="" width="900" height="236"></button><span class="staff-hint" id="staff-hint">למדריכות: לחצו לחיצה ארוכה על הסמל</span><span class="brand">יום הנערה <i>×</i> ניצנים</span><span id="race-timer" role="timer" class="race-timer" hidden>זמן מרוץ <b id="race-elapsed" dir="ltr"></b></span><span class="mast-note">תחנה 03 <b>/</b> מעבדת פרומפטים</span><button class="quiet sound" id="sound-toggle" type="button" aria-pressed="false" hidden>צלילים <span aria-hidden="true" id="sound-state">כבויים</span></button></header>
-<main class="wrap">
-<p class="race-clock-finish" id="race-local-finish" hidden><span id="race-local-finish-status" role="status"></span> <a href="https://nitzanim-learning.github.io/nitzanim-race-hub/scoreboard.html">לוח התוצאות</a></p>
-<section data-race-entry aria-label="כינוי הקבוצה והדירוג">
-  <details>
-    <summary data-race-entry-summary>התחלתן כאן? בחרו כינוי לפני המשימה</summary>
-    <p data-race-entry-help id="race-entry-help">בטלפון אחד לקבוצה: בחרו כינוי לפני הפעילות הראשונה. שאר הטלפונים יכולים להצטרף לפעילות בלי להירשם.</p>
-    <form novalidate>
-      <label for="race-entry-name">כינוי הקבוצה</label>
-      <input id="race-entry-name" type="text" dir="auto" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="race-entry-help race-entry-status">
-      <div class="race-entry-actions">
-        <button type="submit">הרשמה לדירוג והתחלת השעון</button>
-        <button type="button" data-race-local>שמירת כינוי בלי דירוג</button>
-      </div>
-    </form>
-    <p data-race-entry-status id="race-entry-status" role="status"></p>
-  </details>
-</section>
-<section class="hero" aria-labelledby="title"><div class="hero-copy"><p class="kicker"><span></span> תחנת AI <b>/</b> הקול שלכן</p><h1 id="title">מכבש המניפסטים<br><em>של ניצנים</em></h1><p class="v5-kicker start-kicker">מה עושים עכשיו</p><p class="intro">בחרו ערך וצרו טקסט</p><div class="start-actions"><a class="primary" id="start-task" href="#desk-title">לבחירת ערך</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 250 170" focusable="false"><defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#141414"/></pattern></defs><path d="M54 17h136v108H54z" fill="#a29bfe" transform="rotate(9 120 70)"/><path d="M62 16h122v114H62z" fill="#f7f3ea" stroke="#141414" stroke-width="2" transform="rotate(-13 123 70)"/><path d="M61 70h132v70H61z" fill="#6c5ce7" stroke="#141414" stroke-width="2"/><path d="M51 86h153v11H51zM69 136h113v13H69z" fill="#141414"/><path d="M88 100h77v62H88z" fill="#f7f3ea" stroke="#141414" stroke-width="2"/><path d="M101 135h49m-49 8h49m-49 8h28" stroke="#141414" stroke-width="2"/><path d="M105 110h45v18h-45z" fill="url(#dots)"/><path d="m117 9 4 24 23 4-23 4-4 24-5-24-23-4 23-4z" fill="#6c5ce7"/><path d="M214 27v26m-13-13h26M35 111v30m-15-15h30" stroke="#a29bfe" stroke-width="2"/><circle cx="179" cy="113" r="7" fill="#f7f3ea"/></svg><span>הוראה קטנה, שינוי גדול</span></div></section>
-<details class="station-more"><summary>עוד על התחנה</summary><div class="nitzi-greeting"><img src="./css/nitzi-v5.svg" width="56" height="56" alt=""><p id="team-welcome">הגעתן למכבש! אני ניצי, והיום הקול שלכן יורד לדפוס.</p></div>
-<p class="value-strip"><strong>ערך ניצנים: יוזמה והשפעה</strong><span>שינוי מתחיל כשאנחנו אומרות מה צריך להשתנות ומציעות צעד שאפשר לעשות יחד.</span></p><p>איך שינוי קטן בהוראה משנה את מה שהמחשב כותב? פרומפט הוא ההוראה שנותנות למחשב.</p></details>
-<details class="route" id="route">
-  <summary><span>מפת המרוץ</span><span id="route-count" class="route-count">תחנה 03 מתוך 06</span></summary>
-  <svg class="route-track" viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true"><path d="M 6 13 Q 65 1 125 13 T 245 13 T 365 13 T 485 13 T 594 13" pathLength="100"/></svg>
-  <ol id="route-stops" class="route-stops">
-    <li><span class="station-num" dir="ltr">01</span><span>תחנה 01</span><small></small></li>
-    <li><span class="station-num" dir="ltr">02</span><span>תחנה 02</span><small></small></li>
-    <li aria-current="step"><span class="station-num" dir="ltr">03</span><span>מכבש המניפסטים</span><small>כאן עכשיו</small></li>
-    <li><span class="station-num" dir="ltr">04</span><span>תחנה 04</span><small></small></li>
-    <li><span class="station-num" dir="ltr">05</span><span>תחנה 05</span><small></small></li>
-    <li><span class="station-num" dir="ltr">06</span><span>תחנה 06</span><small></small></li>
-  </ol>
-  <p id="route-status" class="route-status" role="status">בודקות מה נשמר במכשיר…</p>
-  <p id="global-finish" class="route-status" hidden></p>
-</details>
-<section class="desk" id="desk" aria-labelledby="desk-title">
-  <div class="editor">
-    <div class="section-head"><span class="index" aria-hidden="true">01</span><div><p class="v5-kicker">מה עושים עכשיו</p><h2 id="desk-title" tabindex="-1">בחרו ערך וצרו טקסט</h2></div></div>
-    <form id="draft-form" novalidate>
-      <fieldset class="values" aria-describedby="values-help values-error"><legend>מה חשוב לכן?</legend><p id="values-help" class="muted">סמנו ערך אחד או יותר, ואז לחצו על ״צרו מניפסט״.</p><div class="value-options">
-        <label><input type="checkbox" name="value" value="leadership" checked><span>מנהיגות<small class="choice-state" aria-hidden="true">נבחר</small></span></label>
-        <label><input type="checkbox" name="value" value="creativity"><span>יצירתיות<small class="choice-state" aria-hidden="true">נבחר</small></span></label>
-        <label><input type="checkbox" name="value" value="curiosity"><span>סקרנות<small class="choice-state" aria-hidden="true">נבחר</small></span></label>
-      </div><p class="error" id="values-error" role="alert" hidden>בחרו לפחות ערך אחד לפני יצירת המניפסט.</p></fieldset>
-      <p class="privacy-note">אם תוסיפו רעיון משלכן, אל תכתבו שמות או פרטי קשר.</p>
-      <details class="station-more builder-options" id="builder-options"><summary>עוד בחירות: סגנון וקהל</summary>
-      <div class="choices">
-        <label for="tone">טון<select id="tone"><option value="inspiring">מעורר השראה</option><option value="bold">נועז</option></select></label>
-        <label for="audience">קהל יעד<select id="audience"><option value="nitzanim">נערות ניצנים</option><option value="classmates">חברות לכיתה</option><option value="staff">צוות בית הספר</option></select></label>
-      </div>
-      <div id="topic-skeleton" class="skeleton" aria-hidden="true" hidden></div><p id="topic-status" class="muted" role="status" hidden></p><fieldset class="topics" id="topics" hidden><legend>דילמה להשראה (לא חובה)</legend></fieldset>
-      <div class="prompt" aria-live="polite"><p id="scenario" hidden></p><p id="prompt">בחרו דילמה, או חשבו על מקרה שבו רציתן שקול של נערה יישמע.</p></div>
-      <div class="field-top"><label for="draft">רעיון משלכן (לא חובה)</label><output id="count" for="draft" aria-live="off">0 / 240</output></div>
-      <textarea id="draft" maxlength="240" rows="2" placeholder="איזו פעולה אפשר להתחיל כבר השבוע?" aria-describedby="draft-help draft-error" spellcheck="false" autocomplete="off"></textarea>
-      <p id="draft-help" class="muted">הוסיפו עד שני משפטים קצרים אם תרצו. מה שתכתבו נשאר במכשיר.</p><p id="draft-error" class="error" role="alert" hidden></p><button class="quiet" id="forget" type="button">מחקו את הרעיון שהוספתן</button>
-      </details>
-      <div class="controls"><button class="primary" type="submit">צרו מניפסט <span aria-hidden="true">←</span></button></div>
-    </form>
-  </div>
-  <aside class="proof" aria-labelledby="proof-title">
-    <details class="station-more"><summary id="proof-title">עוד: ההוראה שלכן למחשב</summary>
-      <p>מה שבחרתן הופך להוראה שממנה נוצר הטקסט.</p><p class="prompt-preview" id="prompt-preview"></p>
-    </details>
-  </aside>
-</section>
-<section class="edition" id="results" aria-labelledby="results-title" hidden>
-  <div class="section-head"><span class="index" aria-hidden="true">02</span><div><p class="v5-kicker">מה עושים עכשיו</p><h2 id="results-title" tabindex="-1">השוו בין שתי גרסאות</h2></div></div>
-  <div id="compare-instruction" class="compare-instruction"><p>כבר יצרתן טקסט ראשון. עכשיו שנו בחירה אחת, למשל מסגנון מעורר השראה לסגנון נועז. לחצו שוב על ״צרו מניפסט״ כדי לראות מה השתנה.</p><a class="compare-jump-link" id="compare-jump" href="#builder-options">לשינוי הסגנון</a></div>
-  <section id="comparison" class="v5-card" aria-labelledby="compare-title" hidden>
-    <h3 id="compare-title">מה השתנה?</h3><p>קראו את שתי הגרסאות. מצאו משפט אחד שנשמע אחרת אחרי השינוי.</p>
-    <details class="compare-readable" open><summary>קראו כל גרסה במלואה</summary><div><article><h4>לפני השינוי</h4><p id="compare-before"></p></article><article><h4>אחרי השינוי</h4><p id="compare-after"></p></article></div></details>
-    <details class="station-more" id="slider-options"><summary>עוד: השוואה במחוון</summary>
-    <div class="compare-stage" aria-hidden="true" dir="ltr"><div class="compare-sheet" dir="rtl"><p id="compare-after-visual"></p></div><div class="compare-sheet compare-before" dir="rtl"><p id="compare-before-visual"></p></div><span class="compare-seam"></span><span class="compare-pill compare-pill-before">לפני</span><span class="compare-pill compare-pill-after">אחרי</span></div>
-    <div class="compare-controls"><label for="compare-range">מחוון השוואה: לפני ואחרי</label><input type="range" id="compare-range" value="50" min="0" max="100" dir="ltr" aria-valuetext="חצי לפני, חצי אחרי"><div class="compare-labels" aria-hidden="true"><span>לפני</span><span>אחרי</span></div></div>
-    </details>
-    <a class="compare-jump-link" href="#reverse-title">לשלב 3: נחשו את הבחירות</a>
-  </section>
-  <div class="pair">
-    <article class="after"><div class="variant"><p class="tag" id="result-tags"></p><p id="statement" class="raw"></p></div></article>
-    <article class="poster"><p class="tag">כרזת רחוב</p><blockquote id="poster-text"></blockquote><button class="paper-button" id="export" type="button">הורידו כרזה כתמונה <span aria-hidden="true">↓</span></button><p id="export-status" role="status"></p></article>
-  </div>
-  <section id="reverse" class="v5-card reverse" aria-labelledby="reverse-title" hidden>
-    <p class="v5-kicker">שלב 3 · מה עושים עכשיו</p><h3 id="reverse-title" tabindex="-1">פרומפט הפוך: נחשו איך נכתב הטקסט</h3><p id="reverse-help">קראו את הדוגמה ונחשו: באיזה סגנון כתבו, מה היה חשוב להן ולמי הן פנו? בחרו תשובה בכל שדה ולחצו על ״בדקו את הניחוש״. אפשר להמשיך גם אם לא צדקתן.</p>
-    <blockquote id="reverse-sample"></blockquote>
-    <form id="reverse-form" aria-describedby="reverse-help">
-      <div class="choices reverse-choices">
-        <label for="reverse-tone">סגנון (טון)<select id="reverse-tone" required><option value="">בחרו טון</option><option value="inspiring">מעורר השראה</option><option value="bold">נועז</option></select></label>
-        <label for="reverse-value">ערך<select id="reverse-value" required><option value="">בחרו ערך</option><option value="leadership">מנהיגות</option><option value="creativity">יצירתיות</option><option value="curiosity">סקרנות</option></select></label>
-        <label for="reverse-audience">למי פנו? (קהל)<select id="reverse-audience" required><option value="">בחרו קהל</option><option value="nitzanim">נערות ניצנים</option><option value="classmates">חברות לכיתה</option><option value="staff">צוות בית הספר</option></select></label>
-      </div><p class="muted gate-note" id="guess-required">כדי לבדוק, בחרו סגנון, ערך וקהל.</p><button class="quiet" type="submit">בדקו את הניחוש</button>
-    </form><div id="reverse-feedback" class="reverse-feedback" role="status"></div>
-  </section>
-  <aside class="reflection" aria-labelledby="reflection-title"><p class="v5-kicker">שלב 4 · מה עושים עכשיו</p><h3 id="reflection-title">בחרו משפט ושוחחו עליו</h3><p>בחרו משפט מהכרזה או מהטקסט. קראו אותו בקול וענו יחד על השאלה:</p><p id="reflection">במשפט שבחרתן לכרזה, מי יכולה לפעול, ומה יעזור לה להפוך את המילים למעשה כבר השבוע?</p><button type="button" id="reflect-expand" class="quiet" hidden>פתחו את שאלת השיח</button></aside>
-  <div class="finish" id="finish"><label class="confirm" id="confirm-wrap"><input id="confirm" type="checkbox"> בחרנו משפט, קראנו אותו ודיברנו עליו יחד.</label><p id="reverse-required" class="muted">כדי לפתוח מעבר: בדקו ניחוש אחד ב״פרומפט הפוך״ וסמנו שקראתן ושוחחתן.</p><button class="primary" id="finish-button" type="button" aria-describedby="reverse-required" disabled>שמרו ופתחו את קוד המעבר</button></div>
-  <div class="finish" id="save-again" hidden><label class="confirm"><input id="confirm-again" type="checkbox"> קראנו את המניפסט הזה ודיברנו עליו כקבוצה.</label><p id="save-required" class="muted gate-note">כדי לשמור לתעודה, סמנו שקראתן את הטקסט ושוחחתן עליו.</p><button class="primary" id="save-button" type="button" aria-describedby="save-required" disabled>שמרו את המניפסט לתעודה</button></div>
-  <p id="save-status" role="status"></p>
-  <details class="station-more" id="editor-game" hidden>
-    <summary>אתגר עורכות (רשות): מהבטחה למעשה</summary>
-    <p class="muted">אפשר לדלג. אם שעון המרוץ פועל, הוא ממשיך לספור כאן.</p>
-    <p id="editor-situation"></p>
-    <div id="editor-options" role="group" aria-label="בחרו משפט לעריכה"></div>
-    <p id="editor-feedback" role="status"></p>
-    <button class="quiet" type="button" id="editor-next">עברו למצב הבא</button>
-    <details class="station-more" id="action-lab">
-      <summary>נסו בעצמכן: הפכו הבטחה לניסוי של שבוע</summary>
-      <p>בחרו משפט מהמניפסט שלכן. תכננו ניסיון קטן: מה תעשו, מתי, ומה תבדקו אחר כך. הכרטיס לא נשלח ולא נשמר לתעודה.</p>
-      <form id="action-lab-form" autocomplete="off">
-        <label for="action-do">מה נעשה יחד?</label><input id="action-do" name="step" type="text" maxlength="80" placeholder="למשל: נפתח את השיעור בסבב רעיונות" required>
-        <label for="action-when">מתי ננסה?</label><input id="action-when" name="time" type="text" maxlength="40" placeholder="למשל: בשיעור ביום רביעי" required>
-        <label for="action-proof">מה יראה לנו אם זה עבד?</label><input id="action-proof" name="signal" type="text" maxlength="80" placeholder="למשל: כל אחת הציעה לפחות רעיון אחד" required>
-        <button class="quiet" type="submit">הציגו את כרטיס הניסוי</button>
-        <button class="quiet" type="reset">נקו את הכרטיס</button>
-        <p id="action-lab-status" role="status"></p>
+<script src="./js/design-lab.mjs" type="module"></script>
+</head>
+<body>
+<header class="shell mast">
+  <button class="official" id="staff-trigger" type="button" aria-haspopup="dialog" aria-label="לוגו ניצנים, גישת מדריכה בלחיצה ארוכה או במקלדת"><img src="./css/nitzanim-official.png" alt="" width="900" height="236"></button>
+  <span class="station-tag">יום הנערה · תחנה <bdi>03</bdi></span>
+  <span class="clock" role="timer" id="race-timer" hidden>זמן המרוץ <bdi id="race-elapsed"></bdi></span>
+</header>
+<main class="shell">
+  <p id="race-local-finish" class="clock-report" hidden><span id="race-local-finish-status" role="status"></span> <a href="https://nitzanim-learning.github.io/nitzanim-race-hub/scoreboard.html">לוח התוצאות</a></p>
+  <section data-race-entry aria-label="כינוי הקבוצה והדירוג">
+    <details>
+      <summary data-race-entry-summary>התחלתן כאן? בחרו כינוי לפני המשימה</summary>
+      <p data-race-entry-help id="race-entry-help">בחרו כינוי בטלפון אחד לקבוצה.</p>
+      <form novalidate>
+        <label for="race-entry-name">כינוי הקבוצה</label>
+        <input id="race-entry-name" type="text" dir="auto" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="race-entry-help race-entry-status">
+        <div class="race-entry-actions"><button type="submit">הרשמה לדירוג והתחלת השעון</button><button type="button" data-race-local>שמירת כינוי בלי דירוג</button></div>
       </form>
-      <dl id="action-lab-preview" hidden><div><dt>ננסה</dt><dd id="action-view-step"></dd></div><div><dt>מתי</dt><dd id="action-view-time"></dd></div><div><dt>נבדוק</dt><dd id="action-view-signal"></dd></div></dl>
-      <details class="station-more" id="peer-read" hidden>
-        <summary>העבירו לקוראת נוספת (רשות)</summary>
-        <p>תני למישהי שלא כתבה את הכרטיס לקרוא אותו בקול. מה היא מצליחה להסביר בלי שתצטרכי להוסיף בעל פה?</p>
-        <section id="peer-revision" hidden aria-labelledby="peer-revision-heading">
-          <h4 id="peer-revision-heading" tabindex="-1">חזרו רק לשורה שחידדתן</h4>
-          <dl><div><dt>לפני</dt><dd id="peer-revision-before" dir="auto"></dd></div><div><dt>אחרי</dt><dd id="peer-revision-after" dir="auto"></dd></div></dl>
-          <p>קראו את שתי הגרסאות. מה אפשר להבין עכשיו שלא היה ברור קודם? אם עדיין לא ברור, סמנו שוב רק את מה שהקוראת הבינה.</p>
-        </section>
-        <form id="peer-read-form" autocomplete="off">
-          <fieldset><legend>סמני רק את מה שהיה ברור מהכרטיס</legend>
-            <label><input type="checkbox" data-peer-check="0"> אני יכולה להגיד מה נעשה.</label>
-            <label><input type="checkbox" data-peer-check="1"> ברור לי מתי נתחיל.</label>
-            <label><input type="checkbox" data-peer-check="2"> אני יודעת מה נראה אם זה יעבוד.</label>
-          </fieldset>
-          <button class="quiet" type="submit">הציעו את הצעד הבא</button>
-          <p id="peer-read-result" role="status"></p>
-          <button class="quiet" type="button" id="peer-read-edit" hidden>חזרו לשורה שכדאי לחדד</button>
-        </form>
-      </details>
+      <p data-race-entry-status id="race-entry-status" role="status"></p>
     </details>
+  </section>
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <p class="eyebrow">תכנון · בדיקה · שינוי</p>
+      <h1 id="title">מעבדת הפתרונות</h1>
+      <p class="intro">יש לכן חמש יחידות ציוד. תכננו עמדה לתערוכת בית הספר, ובדקו אם היא עובדת גם כשהתנאים משתנים.</p>
+      <a class="primary" id="start-task" href="#planner-title">פתחו את לוח התכנון</a>
+    </div>
+    <svg aria-hidden="true" viewBox="0 0 270 168" class="blueprint" focusable="false"><path d="M18 18h234v132H18z" fill="#def4db" stroke="#145944" stroke-width="3"/><path d="M48 124V43h88m-43 0v81h132m-47 0V43h48" fill="none" stroke="#145944" stroke-width="3"/><path d="M34 138h53m19 0h113" stroke="#145944" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 9"/><path d="M107 64h53v40h-53z" fill="#ffc884" stroke="#145944" stroke-width="2"/><circle cx="52" cy="118" r="9" fill="#145944"/><path d="m218 55 6 10 12 3-8 9 1 12-11-5-11 5 1-12-8-9 12-3z" fill="#ffc884" stroke="#145944" stroke-width="2"/></svg>
+  </section>
+  <details class="panel race-map" id="route">
+    <summary>מפת המרוץ · <span id="route-count">0 מתוך 6 שמורות במכשיר</span></summary>
+    <ol id="route-stops"><li data-race-station="1">תחנה 01</li><li data-race-station="2">תחנה 02</li><li data-race-station="3" aria-current="step">תחנה 03 · כאן</li><li data-race-station="4">תחנה 04</li><li data-race-station="5">תחנה 05</li><li data-race-station="6">תחנה 06</li></ol>
   </details>
-    <details class="station-more" id="advanced" hidden><summary>אפשרויות מתקדמות</summary>
-      <span class="mode" id="mode" role="status">עיבוד מקומי מהיר</span>
-      <p class="muted" id="ai-detail">מנוע העברית המהיר יוצר את הטקסט במכשיר שלכן.</p>
-      <p class="local-note" id="model-note" hidden>רק בלחיצה: המודל עשוי להוריד כ־120 עד 400 מ״ב בפעם הראשונה. אם הוספתן רעיון, רק מנוע העברית המהיר יקבל אותו.</p>
-      <button class="quiet model-try" id="try-ai" type="button" hidden aria-describedby="model-note">נסו את המודל המקומי</button>
-    </details>
-</section>
-<section class="pass" id="pass" aria-labelledby="pass-title" hidden><div class="nitzi-finish"><img src="./css/nitzi-v5.svg" width="66" height="66" alt=""><p class="tag">הושלם</p></div><h2 id="pass-title" tabindex="-1">סיימתן</h2><div class="pass-items"><div><h3>הראו למדריכה</h3><p>זה קוד המעבר:</p><strong class="code" id="pass-code" dir="ltr"></strong></div>
-<div><h3>שמרו את האות לסוף</h3><div class="letter-hint"><span>זו האות הסודית, לא קוד המעבר.</span><span class="letter-seal" aria-label="אות נסתרת: צ">צ</span></div></div></div><a class="primary" id="next-station" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
-
-<details class="race-practice" id="practice-03" data-station-practice="3" hidden>
-  <summary>בונוס לתרגול בלבד (רשות): הנחיה שאפשר לבדוק</summary>
-  <div class="race-practice-body">
-    <p class="race-practice-note">אפשר לדלג. התרגול לא נרשם בלוח התוצאות. אם שעון המרוץ פועל, הוא ממשיך לספור גם כאן.</p>
-    <p>התחילו מהמשפט העמום ״כתבי הודעה טובה לבית הספר״. הפכו אותו להנחיה ברורה שאפשר לבדוק בלי להפעיל מודל.</p>
-    <dl class="race-practice-items"><div><dt>למי?</dt><dd>בחרו קהל אחד, למשל תלמידות כיתה ז׳.</dd></div><div><dt>מה צריך לצאת?</dt><dd>בחרו מגבלה מדידה, למשל לכלול שעת התחלה או לכתוב בדיוק שני משפטים.</dd></div></dl>
-    <p>אמרו את ההנחיה בקול ובקשו מאחת המשתתפות להסביר איך תדע אם הפלט עומד בה.</p>
-    <button type="button" data-practice-skip>סגרו את התרגול</button>
-  </div>
-</details>
-<details class="bonus"><summary>עוד: אתגר בונוס</summary><div><h3>ערבבו את הסגנון</h3><p>אותו מסר, סגנון אחר לגמרי. שלפו הוראה, המציאו בקול משפט אחד, ובדקו אם הכוונה עדיין ברורה.</p><button type="button" id="bonus-roll" class="quiet">שלפו סגנון</button><p id="bonus-style" role="status"></p></div></details></section>
-<section id="demo" class="v5-card demo" aria-labelledby="demo-title" hidden><div class="demo-bar"><strong>מצב הדגמה</strong><button class="quiet" type="button" id="demo-exit">חזרו לפעילות</button></div><h2 id="demo-title" tabindex="-1">תרגול למדריכה</h2><p>זהו מסלול תרגול עם דוגמאות. שום מניפסט לא מוחלף, לא נרשמת השלמה ולא נשלח דיווח.</p><div id="demo-tabs" class="demo-tabs" aria-label="שלב להצגה"><button type="button" class="quiet" data-demo-stage="builder" aria-pressed="true">1. בניית פרומפט</button><button type="button" class="quiet" data-demo-stage="poster" aria-pressed="false">2. כרזה והשוואה</button><button type="button" class="quiet" data-demo-stage="reverse" aria-pressed="false">3. פרומפט הפוך</button><button type="button" class="quiet" data-demo-stage="finish" aria-pressed="false">4. סיום ומעבר</button></div><article id="demo-preview" class="demo-preview"></article></section>
-<section id="paper-kit" aria-labelledby="paper-title"><p>יום הנערה × ניצנים / תחנה 03</p><h1 id="paper-title">מכבש המניפסטים: מהדורת נייר</h1><p>שם הקבוצה: ____________________</p><ol><li>בחרו טון (מעורר השראה / נועז), ערך (מנהיגות / יצירתיות / סקרנות) וקהל (נערות ניצנים / חברות לכיתה / צוות בית הספר).</li><li>כתבו שלושה משפטי מניפסט: למי אתן פונות, מה חשוב לכן ומה אפשר לעשות כבר השבוע. הקיפו את המשפט לכרזה.</li><li>שנו בחירה אחת וכתבו מחדש את המשפט שבחרתן. מה השתנה?</li><li>פרומפט הפוך: ״צוות בית הספר, אנחנו דורשות לתת מקום לפתרונות שעדיין לא ניסו. אנחנו לא מחכות להזמנה!״ סמנו מה היה הטון, הערך והקהל. בדקו עם המדריכה.</li><li>שוחחו: מי יכולה לפעול, ומה יעזור לה להפוך את המילים למעשה כבר השבוע? הראו את הכרזה למדריכה כדי לקבל את קוד המעבר.</li></ol><div class="paper-lines"><p>המניפסט שלנו</p><div></div><div></div><div></div><p>לפני / אחרי</p><div></div><div></div></div></section>
-<noscript><p class="error">כדי להפעיל את המכבש, אפשרו JavaScript בדפדפן.</p></noscript></main>
-<footer class="wrap footer"><b>מכבש ניצנים</b><span id="offline-status" hidden></span></footer>
-<div class="overlay" id="staff" role="dialog" aria-modal="true" aria-labelledby="staff-title" hidden><form class="modal" id="staff-form" novalidate><h2 id="staff-title">מעבר למדריכה</h2><p>הזינו את קוד המדריכה כדי לפתוח את תפריט המדריכה.</p><label for="staff-pin">קוד מדריכה</label><input type="password" id="staff-pin" maxlength="4" inputmode="numeric" autocomplete="off" dir="ltr"><p id="staff-error" class="error" role="alert" hidden></p><div class="controls"><button class="primary" type="submit">פתחו תפריט</button><button id="staff-close" class="quiet" type="button">סגירה</button></div></form><div class="modal" id="staff-menu" hidden><h2 id="staff-menu-title" tabindex="-1">תפריט המדריכה</h2><p>אפשר לפתוח תרגול ללא שמירה או לשחרר במפורש את הקבוצה. שחרור מסמן השלמה גם אם לא נשמר מניפסט.</p><div class="controls"><button class="quiet" id="staff-demo" type="button">פתחו מצב הדגמה</button><button class="primary" id="staff-release" type="button">אשרו מעבר לקבוצה</button><button class="quiet" id="staff-menu-close" type="button">סגירה</button></div></div></div>
-<dialog class="discussion" id="discuss" aria-labelledby="discuss-title"><h2 id="discuss-title">רגע של שיח בקבוצה</h2><p id="discuss-question"></p><form method="dialog"><button class="primary" autofocus>חזרו למניפסט</button></form></dialog>
-<dialog class="discussion" id="trivia" aria-labelledby="trivia-title"><p class="v5-kicker">בין התחנות</p><h2 id="trivia-title">טריוויה בעשר שניות</h2><p id="trivia-question"></p><div id="trivia-answers" class="trivia-answers"></div><p id="trivia-feedback" role="status"></p><div class="trivia-bottom"><span aria-hidden="true" id="trivia-clock"></span><button id="trivia-skip" type="button" class="quiet">דלגו והמשיכו</button></div></dialog>
-<button class="splash" type="button" id="station-splash" aria-label="המשיכו מיד לתחנה" hidden><img src="./css/nitzi-v5.svg" width="104" height="104" alt=""><span>תחנה 03 / מכבש המניפסטים</span><small>נגיעה כדי להמשיך</small></button><div id="tunnel" class="tunnel" aria-hidden="true" hidden></div>
-<div id="toast" class="toast" role="status" aria-atomic="true"></div><canvas id="confetti" aria-hidden="true" hidden></canvas>
-
-<script>
-(() => {
-  const codeId = 'pass-code';
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const colors = ['#563dc4', '#a29bfe', '#bd4a76'];
-  const codeAlreadyVisible = code => code && code.textContent.trim() && code.getClientRects().length;
-  function watch() {
-    // Restoring an already-visible result should not replay the burst.
-    if (codeAlreadyVisible(document.getElementById(codeId)) || motion.matches) return;
-    const observer = new MutationObserver(() => {
-      const code = document.getElementById(codeId);
-      if (!codeAlreadyVisible(code)) return;
-      observer.disconnect();
-      if (motion.matches || document.hidden || !Element.prototype.animate) return;
-      // Let the result page's own view transition finish first.
-      setTimeout(() => burst(code), 310);
-    });
-    observer.observe(document.querySelector('main') || document.body, {
-      childList: true, subtree: true, characterData: true, attributes: true,
-      attributeFilter: ['hidden', 'class', 'style', 'open']
-    });
-  }
-  function burst(code) {
-    if (motion.matches || !codeAlreadyVisible(code)) return;
-    const rect = code.getBoundingClientRect();
-    const x = Math.max(48, Math.min(innerWidth - 48, rect.left + rect.width / 2));
-    const y = Math.max(72, Math.min(innerHeight - 56, rect.top + rect.height / 2));
-    const layer = document.createElement('div');
-    layer.className = 'race-finish-burst';
-    layer.setAttribute('aria-hidden', 'true');
-    document.body.append(layer);
-    const spread = Math.min(118, 50 + rect.width / 3);
-    for (let i = 0; i < 14; i++) {
-      const particle = document.createElement('span');
-      const angle = (i + .25) * Math.PI / 7;
-      const dx = Math.cos(angle) * (spread + i % 3 * 13);
-      const dy = Math.sin(angle) * (47 + i % 3 * 12);
-      particle.style.left = `${x}px`;
-      particle.style.top = `${y}px`;
-      particle.style.background = colors[i % colors.length];
-      layer.append(particle);
-      particle.animate([
-        { transform: 'translate(0, 0) scale(.25)', opacity: 0 },
-        { transform: `translate(${dx * .72}px, ${dy * .8}px) rotate(40deg)`, opacity: 1, offset: .38 },
-        { transform: `translate(${dx}px, ${dy + 24}px) rotate(125deg) scale(.6)`, opacity: 0 }
-      ], { duration: 980, delay: i % 4 * 19, easing: 'ease-out', fill: 'both' });
-    }
-    setTimeout(() => layer.remove(), 1080);
-  }
-  // Defer first inspection until the station's own startup scripts have run.
-  document.addEventListener('DOMContentLoaded', () => setTimeout(watch, 0), { once: true });
-})();
-</script>
+  <section class="panel planner" id="planner" hidden aria-labelledby="planner-title">
+    <div class="number-title"><span class="stage-badge" id="stage-index">1 / 2</span><div><p class="eyebrow" id="stage-key">שלב 1 · מתכננות</p><h2 id="planner-title" tabindex="-1">בחרו ציוד לעמדה</h2></div></div>
+    <p id="planner-instructions">קראו את שלוש הדרישות, בחרו קלפים בסך של עד חמש יחידות ציוד ובדקו מה התכנית שלכן מכסה.</p>
+    <p class="twist" id="twist" hidden><strong>מעבירות את העמדה לחדר אחר:</strong> אסור להדביק סרט על רצפת החדר החדש. שלוש דרישות העמדה נשארות. אם התכנית שלכן לא השתמשה בסרט, אפשר לבדוק אותה שוב כמו שהיא.</p>
+    <div class="requirements" aria-labelledby="need-title"><h3 id="need-title">מה העמדה צריכה?</h3><ul id="needs"></ul></div>
+    <div class="budget" aria-label="תקציב ציוד"><p><strong id="budget-used">0 מתוך 5</strong> יחידות ציוד</p><span>היחידות משמשות רק לתכנון, לא לניקוד.</span></div>
+    <div class="card-grid" id="cards" role="group" aria-label="בחירת קלפי ציוד"></div>
+    <div class="actions" id="check-actions"><button class="primary" id="check" type="button">בדקו את התכנית</button><button class="quiet" id="reset" type="button">נקו בחירות</button></div>
+    <div class="check-result" id="review" hidden><p id="check-title" tabindex="-1" role="status"></p><ul id="review-list"></ul></div>
+    <div id="stage-next" class="actions" hidden><button class="primary" id="next-stage" type="button">גלו מה השתנה</button></div>
+    <div class="ready" id="ready" hidden>
+      <p>דברו בקצרה: מה השתנה בתכנית שלכן, או למה היא התאימה גם לחדר החדש?</p>
+      <button class="primary" id="finish-button" type="button">פתחו את קוד המעבר</button>
+    </div>
+    <details class="tips"><summary>רמז לצוות (רשות)</summary><p>בדקו צורך אחד בכל פעם. לפעמים קלף אחד מכסה שני צרכים, ואז אפשר לפנות יחידות לקלף אחר.</p></details>
+  </section>
+  <section class="panel pass" id="pass" aria-labelledby="pass-title" hidden>
+    <p class="eyebrow">תחנה 03 · הושלמה</p><h2 id="pass-title" tabindex="-1">סיימתן!</h2>
+    <p>הראו למדריכה את קוד המעבר:</p><p class="pass-code" id="pass-code" dir="ltr"></p>
+    <p class="letter-hint">שמרו את האות הסודית לסוף: <strong aria-label="אות נסתרת: צ">צ</strong></p>
+    <div class="actions"><a class="primary" id="next-station" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ ←</a><a href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a></div>
+    <details class="tips"><summary>עוד מחשבה (רשות)</summary><p>מי שמגיעה לעמדה עדיין עשויה להזדקק לדבר שלא חשבנו עליו. מה הייתן שואלות אותה? אם שעון המרוץ פועל, הוא ממשיך לספור.</p></details>
+  </section>
+  <details class="panel paper-link" id="paper-tools"><summary>גרסת נייר למקרה שאין חיבור</summary><p>מדריכה: פתחי את הגרסה מראש להדפסה. עבודה בדף לא רושמת זמן או השלמה.</p><button class="quiet" type="button" id="print-paper">הדפיסו את דף המשימה</button></details>
+  <section id="paper-kit" aria-labelledby="paper-title">
+    <p>יום הנערה × ניצנים / תחנה 03</p><h1 id="paper-title">מעבדת הפתרונות · מהדורת נייר</h1>
+    <p>תכננו עמדה לתערוכה. יש עד 5 יחידות ציוד. צריך מעבר פנוי וברור, הסבר כתוב שאפשר לקרוא וגישה לחומרים ליד שולחן ההתנסות.</p>
+    <ul id="paper-cards"><li>1 · מסלול מסומן: מפנות מעבר ומסמנות בסרט על הרצפה.</li><li>1 · כרטיסי הסבר: מוסיפות הסבר כתוב.</li><li>2 · שולחן התנסות: מקרבות חומרים לשפת השולחן ומשאירות מקום להתקרב.</li><li>3 · מעבר פנוי ושלט הסבר: מסדרות מעבר ותולות הסבר, בלי סרט על הרצפה.</li><li>2 · דף הסבר גדול: מוסיפות הסבר כתוב.</li><li>1 · פינת המתנה: מוסיפות כיסא בצד.</li></ul>
+    <p><strong>תכנית ראשונה:</strong> הקיפו קלפים, סכמו את היחידות ובדקו את שלוש הדרישות.</p><p class="paper-line"></p>
+    <p><strong>מה השתנה:</strong> עוברים לחדר שאסור להדביק סרט על רצפתו. כתבו מה תחליפו או למה לא צריך שינוי. בדקו שוב את התקציב והדרישות.</p><p class="paper-line"></p>
+    <p>הראו למדריכה את שתי הבדיקות. בדף אין רישום השלמה. אם התחנה זמינה בטלפון של הקבוצה, המדריכה יכולה לאשר מעבר לאחר בדיקת העבודה.</p>
+  </section>
+</main>
+<footer class="shell footer">מעבדת הפתרונות · ניצנים <span id="offline-status" hidden>מצב לא מקוון</span></footer>
 <a class="race-return-map" href="https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading"><span aria-hidden="true">→</span> לבחירת משימה</a>
-<script>
-  (() => {
-    const returnLink = document.querySelector('body > .race-return-map');
-    function addModalLink(dialog) {
-      if (dialog.matches('dialog[open]') && !dialog.querySelector(':scope > .race-return-map')) {
-        dialog.append(returnLink.cloneNode(true));
-      }
-    }
-    // Native dialogs make the page link inert. Keep the same exit inside the active dialog.
-    document.querySelectorAll('dialog[open]').forEach(addModalLink);
-    new MutationObserver(records => {
-      for (const { target } of records) addModalLink(target);
-    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
-  })();
-</script>
-</body></html>
+<dialog id="staff" aria-labelledby="staff-title">
+  <h2 id="staff-title">גישת מדריכה</h2>
+  <form id="staff-form" novalidate><label for="staff-pin">קוד מדריכה</label><input id="staff-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" dir="ltr" aria-describedby="staff-error"><p id="staff-error" role="status"></p><div class="actions"><button class="primary" type="submit">פתחו תפריט</button><button class="quiet" type="button" data-close="staff">סגירה</button></div></form>
+  <div id="staff-menu" hidden><p id="staff-menu-heading" tabindex="-1">אפשר להדגים בלי לשנות את המשחק, או לאשר מעבר אחרי בדיקת פתרון בדרך חלופית.</p><div class="actions"><button class="quiet" id="staff-demo" type="button">פתחו מצב הדגמה</button><button class="primary" id="staff-release" type="button">אשרו מעבר לקבוצה</button><button class="quiet" type="button" data-close="staff">סגירה</button></div></div>
+</dialog>
+<dialog id="demo" aria-labelledby="demo-title"><h2 id="demo-title">הדגמה למדריכה</h2><p>ההדגמה לא משנה את הלוח ולא רושמת השלמה.</p><p>לדוגמה, מסלול מסומן (1), כרטיסי הסבר (1) ושולחן התנסות (2) מכסים את שלוש הדרישות. בחדר שבו אסור להצמיד סרט לרצפה, מעבר פנוי ושלט הסבר (3) ושולחן התנסות (2) עומדים בתנאים החדשים.</p><button class="quiet" type="button" data-close="demo">חזרו לפעילות</button></dialog>
+<dialog id="trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">טריוויה בדרך</h2><p>מתי שווה לבדוק מחדש תכנית שכבר עבדה?</p><div class="actions"><button class="quiet" type="button" data-trivia="wrong">רק אם התכנית יקרה</button><button class="quiet" type="button" data-trivia="right">כשתנאי המקום או הצרכים משתנים</button></div><p id="trivia-feedback" role="status"></p><p>מעבר בעוד <bdi id="trivia-clock">10</bdi> שניות</p><a class="primary" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">דלגו והמשיכו למפה</a></dialog>
+</body>
+</html>
