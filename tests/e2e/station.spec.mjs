@@ -250,6 +250,14 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(page.locator('#comparison')).toBeVisible();
   await expect(page.locator('#compare-before-visual')).toHaveText(before);
   await expect(page.locator('#comparison-choices')).toHaveText('שיניתן בחירה אחת: סגנון: מעורר השראה (לפני); נועז (אחרי)');
+  const after = await page.locator('#compare-after').textContent();
+  await page.getByRole('button',{name:/צרו מניפסט/}).click();
+  await expect(page.locator('#repeat-note')).toContainText('הטקסט לא השתנה. ההשוואה האחרונה נשארה.');
+  await expect(page.locator('#compare-after')).toHaveText(after);
+  if (process.env.CAPTURE) {
+    await page.locator('#repeat-note').evaluate(n=>n.scrollIntoView({block:'center'}));
+    await page.screenshot({path:`/downloads/station03-repeat-${info.project.name}.png`});
+  }
   const sliderDetails = page.locator('#slider-options');
   if (await sliderDetails.count()) await sliderDetails.locator('summary').click();
   const slider = page.locator('#compare-range');
