@@ -152,10 +152,24 @@
   <p id="save-status" role="status"></p>
   <details class="station-more" id="editor-game" hidden>
     <summary>אתגר עורכות (רשות): מהבטחה למעשה</summary>
+    <p class="muted">אפשר לדלג. אם שעון המרוץ פועל, הוא ממשיך לספור כאן.</p>
     <p id="editor-situation"></p>
     <div id="editor-options" role="group" aria-label="בחרו משפט לעריכה"></div>
     <p id="editor-feedback" role="status"></p>
     <button class="quiet" type="button" id="editor-next">עברו למצב הבא</button>
+    <details class="station-more" id="action-lab">
+      <summary>נסו בעצמכן: הפכו הבטחה לניסוי של שבוע</summary>
+      <p>בחרו משפט מהמניפסט שלכן. תכננו ניסיון קטן: מה תעשו, מתי, ומה תבדקו אחר כך. הכרטיס לא נשלח ולא נשמר לתעודה.</p>
+      <form id="action-lab-form" autocomplete="off">
+        <label for="action-do">מה נעשה יחד?</label><input id="action-do" name="step" type="text" maxlength="80" placeholder="למשל: נפתח את השיעור בסבב רעיונות" required>
+        <label for="action-when">מתי ננסה?</label><input id="action-when" name="time" type="text" maxlength="40" placeholder="למשל: בשיעור ביום רביעי" required>
+        <label for="action-proof">מה יראה לנו אם זה עבד?</label><input id="action-proof" name="signal" type="text" maxlength="80" placeholder="למשל: כל אחת הציעה לפחות רעיון אחד" required>
+        <button class="quiet" type="submit">הציגו את כרטיס הניסוי</button>
+        <button class="quiet" type="reset">נקו את הכרטיס</button>
+        <p id="action-lab-status" role="status"></p>
+      </form>
+      <dl id="action-lab-preview" hidden><div><dt>ננסה</dt><dd id="action-view-step"></dd></div><div><dt>מתי</dt><dd id="action-view-time"></dd></div><div><dt>נבדוק</dt><dd id="action-view-signal"></dd></div></dl>
+    </details>
   </details>
     <details class="station-more" id="advanced" hidden><summary>אפשרויות מתקדמות</summary>
       <span class="mode" id="mode" role="status">עיבוד מקומי מהיר</span>
@@ -170,7 +184,7 @@
 <details class="race-practice" id="practice-03" data-station-practice="3" hidden>
   <summary>בונוס לתרגול בלבד (רשות): הנחיה שאפשר לבדוק</summary>
   <div class="race-practice-body">
-    <p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p>
+    <p class="race-practice-note">אפשר לדלג. התרגול לא נרשם בלוח התוצאות. אם שעון המרוץ פועל, הוא ממשיך לספור גם כאן.</p>
     <p>התחילו מהמשפט העמום ״כתבי הודעה טובה לבית הספר״. הפכו אותו להנחיה ברורה שאפשר לבדוק בלי להפעיל מודל.</p>
     <dl class="race-practice-items"><div><dt>למי?</dt><dd>בחרו קהל אחד, למשל תלמידות כיתה ז׳.</dd></div><div><dt>מה צריך לצאת?</dt><dd>בחרו מגבלה מדידה, למשל לכלול שעת התחלה או לכתוב בדיוק שני משפטים.</dd></div></dl>
     <p>אמרו את ההנחיה בקול ובקשו מאחת המשתתפות להסביר איך תדע אם הפלט עומד בה.</p>

@@ -284,7 +284,7 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(page.locator('#comparison-choices')).toHaveText('שיניתן בחירה אחת: סגנון: מעורר השראה (לפני); נועז (אחרי)');
   await expect(page.locator('#global-finish')).toBeHidden();
   const editor = page.locator('#editor-game');
-  await editor.locator('summary').click();
+  await editor.locator(':scope > summary').click();
   const editorialOptions = editor.locator('#editor-options button');
   await editorialOptions.first().click();
   await expect(editorialOptions.first()).toHaveAttribute('aria-pressed','true');
@@ -305,6 +305,27 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(editor.locator('#editor-situation')).toContainText('3 מתוך 3');
   await editorialOptions.nth(2).click();
   await expect(editor.locator('#editor-feedback')).toContainText('בלי להבטיח');
+  const lab = editor.locator('#action-lab');
+  await lab.locator('summary').click();
+  const originalRaceStart = await storage(page,'start_time');
+  await lab.locator('#action-do').fill('נקיים סבב של דקה');
+  await lab.locator('#action-when').fill('ביום חמישי');
+  await lab.locator('#action-proof').fill('נשמע רעיון מכל אחת');
+  await lab.getByRole('button',{name:'הציגו את כרטיס הניסוי'}).click();
+  await expect(lab.locator('#action-lab-preview')).toBeVisible();
+  await expect(lab.locator('#action-view-step')).toHaveText('נקיים סבב של דקה');
+  await expect(lab.locator('#action-view-time')).toHaveText('ביום חמישי');
+  await expect(lab.locator('#action-view-signal')).toHaveText('נשמע רעיון מכל אחת');
+  expect(await storage(page,'start_time')).toBe(originalRaceStart);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('נקיים סבב של דקה');
+  if(process.env.CAPTURE_ACTION){
+    await lab.locator('#action-lab-preview').evaluate(n=>n.scrollIntoView({block:'center'}));
+    await page.screenshot({path:`/downloads/manifesto-action-${info.project.name}.png`,animations:'disabled'});
+  }
+  await lab.locator('#action-when').fill('');
+  await expect(lab.locator('#action-lab-preview')).toBeHidden();
+  await lab.getByRole('button',{name:'נקו את הכרטיס'}).click();
+  await expect(lab.locator('#action-do')).toHaveValue('');
   await axe(page); await layout(page);
   await expect(page.locator('#compare-after')).toHaveText(after);
   await expect(page.locator('#pass')).toBeHidden();
