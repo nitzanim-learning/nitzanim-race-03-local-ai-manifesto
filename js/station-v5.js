@@ -137,9 +137,9 @@
     syncAssistButtons();
     by('save-status').textContent=edition&&saved===edition.text?'המניפסט הזה נשמר לתעודה במכשיר הזה.':edition&&locked&&saved?'לתעודה שמור המניפסט הקודם עד שתאשרו את הגרסה הזו.':'';
   }
-  function store(){var s=settings();s.draft=safeDraft(s.draft);gate.set(stateKey,JSON.stringify({settings:s,edition:edition,lastText:lastText,beforeText:beforeText,pastChoices:pastChoices,reverseIndex:reverseIndex,reverseTried:reverseTried}));}
+  function store(){var s=settings();s.draft=safeDraft(s.draft);gate.set(stateKey,JSON.stringify({settings:s,edition:edition,lastText:lastText,beforeText:beforeText,pastChoices:pastChoices,lastChoices:lastChoices,reverseIndex:reverseIndex,reverseTried:reverseTried}));}
   function changed(){
-    stop();v5.silence();edition=null;assistStage=0;by('results').hidden=true;model.hidden=true;by('model-note').hidden=true;
+    stop();showRepeat('');v5.silence();edition=null;assistStage=0;by('results').hidden=true;model.hidden=true;by('model-note').hidden=true;
     by('values-error').hidden=true;by('draft-error').hidden=true;draft.removeAttribute('aria-invalid');
     resetConfirmation();syncAssistButtons();setMode('עיבוד מקומי מהיר','מנוע העברית המהיר יוצר את הטקסט במכשיר שלכן.');preview();store();
   }
@@ -182,6 +182,10 @@
   var comparisonNote=document.createElement('p');
   comparisonNote.id='comparison-choices';comparisonNote.hidden=true;
   by('compare-title').after(comparisonNote);
+  var repeatNote=document.createElement('p');
+  repeatNote.id='repeat-note';repeatNote.hidden=true;repeatNote.setAttribute('role','status');
+  by('results').querySelector('.section-head').after(repeatNote);
+  function showRepeat(message){repeatNote.textContent=message;repeatNote.hidden=!message;}
   function editionChoices(s){return {tone:s.tone,audience:s.audience,values:s.values.slice()};}
   function validChoices(s){
     return s&&known(tones,s.tone)&&known(audiences,s.audience)&&Array.isArray(s.values)&&s.values.length<=3&&s.values.every(function(key){return known(values,key);});
@@ -263,8 +267,15 @@
     if(!s.values.length){by('values-error').hidden=false;valueBoxes[0].focus();return;}
     var error=s.draft&&engine.issue(s.draft);
     if(error){by('draft-error').textContent=error;by('draft-error').hidden=false;draft.setAttribute('aria-invalid','true');draft.focus();return;}
-    stop();resetConfirmation();
-    setEdition({text:withIdea(linesFor(s).join(' '),s.draft),poster:tones[s.tone].poster,device:'',choices:editionChoices(s)});
+    var nextText=withIdea(linesFor(s).join(' '),s.draft);
+    var sameTemplate=nextText===lastText&&!!lastChoices;
+    var repeatMessage=sameTemplate ? (beforeText ? 'הטקסט לא השתנה. ההשוואה האחרונה נשארה. לשינוי נוסף, נסו לשנות בחירה אחת.' : 'הטקסט לא השתנה. כדי להשוות שתי גרסאות, שנו בחירה אחת וצרו שוב.') : '';
+    stop();showRepeat(repeatMessage);
+    if(sameTemplate&&edition&&!edition.device){
+      fastMode();by('results-title').focus();return;
+    }
+    resetConfirmation();
+    setEdition({text:nextText,poster:tones[s.tone].poster,device:'',choices:editionChoices(s)});
     fastMode();ui.reveal(by('results'),function(){if(edition)paint(true,true);});store();
   });
   function setEdition(candidate){
@@ -277,6 +288,7 @@
   }
   model.addEventListener('click',function(){
     if(!edition)return;
+    showRepeat('');
     if(job){stop();if(edition.device)setMode('AI מקומי','הניסיון הופסק. הגרסה שכבר יצרתן נשארה.');else fastMode('הניסיון הופסק. המניפסט המהיר עדיין זמין.');return;}
     var controller=new AbortController(), s=settings();job=controller;
     model.textContent='בטלו את ניסיון המודל';by('mode').dataset.busy='true';
@@ -322,6 +334,7 @@
     function safeComparison(text){return typeof text==='string'&&text.length<=800&&!engine.issue(text)?text:'';}
     beforeText=safeComparison(stored.beforeText);lastText=safeComparison(stored.lastText);
     pastChoices=validChoices(stored.pastChoices)?stored.pastChoices:null;
+    lastChoices=validChoices(stored.lastChoices)?stored.lastChoices:null;
     if(Number.isInteger(stored.reverseIndex)&&reverseCases[stored.reverseIndex])reverseIndex=stored.reverseIndex;
     reverseTried=stored.reverseTried===true;
     if(reverseTried)reverseFeedback.textContent='שלב 3 הושלם. אפשר לנחש שוב או להמשיך לשלב 4: שוחחו על המשפט שבחרתן.';
