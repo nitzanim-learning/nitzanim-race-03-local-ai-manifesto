@@ -156,7 +156,10 @@
       var actionFields=[['action-do','action-view-step',80],['action-when','action-view-time',40],['action-proof','action-view-signal',80]];
       var peer=by('peer-read'), peerForm=by('peer-read-form'), peerResult=by('peer-read-result'), peerEdit=by('peer-read-edit');
       var peerChecks=Array.from(peerForm.querySelectorAll('[data-peer-check]')), peerField=-1;
-      function resetPeer(){peerForm.reset();peerResult.textContent='';peerEdit.hidden=true;peerField=-1;peer.open=false;peer.hidden=true;}
+      var peerRevision=by('peer-revision'), peerRevisionHeading=by('peer-revision-heading');
+      var peerBefore=by('peer-revision-before'), peerAfter=by('peer-revision-after'), revisionDraft=null;
+      function clearRevision(){peerBefore.textContent='';peerAfter.textContent='';peerRevision.hidden=true;}
+      function resetPeer(){peerForm.reset();peerResult.textContent='';peerEdit.hidden=true;peerField=-1;peer.open=false;peer.hidden=true;clearRevision();}
       peerForm.addEventListener('change',function(){peerResult.textContent='';peerEdit.hidden=true;peerField=-1;});
       peerForm.addEventListener('submit',function(e){
         e.preventDefault();
@@ -165,7 +168,11 @@
         peerResult.textContent=peerField<0?'עכשיו החליפו תפקידים: הקוראת תספר מה תעשה קודם, והכותבת תקשיב ותראה אם הבינו אותו הדבר.':next[peerField];
         peerEdit.hidden=peerField<0;
       });
-      peerEdit.addEventListener('click',function(){if(peerField>=0)by(actionFields[peerField][0]).focus();});
+      peerEdit.addEventListener('click',function(){
+        if(peerField<0)return;
+        revisionDraft={index:peerField,before:by(actionFields[peerField][1]).textContent};
+        by(actionFields[peerField][0]).focus();
+      });
       actionForm.addEventListener('submit',function(e){
         e.preventDefault();
         var lines=actionFields.map(function(field){return by(field[0]).value.trim().slice(0,field[2]);});
@@ -173,13 +180,23 @@
         if(missing!==-1){actionPreview.hidden=true;resetPeer();actionStatus.textContent='השלימו את כל שלוש השורות כדי לראות את הכרטיס.'; by(actionFields[missing][0]).focus(); return;}
         actionFields.forEach(function(field,i){by(field[1]).textContent=lines[i];});
         resetPeer();peer.hidden=false;actionPreview.hidden=false; actionStatus.textContent='כרטיס הניסוי מוכן. קראו אותו יחד: האם תוכלו להתחיל כבר השבוע?';
+        if(revisionDraft){
+          var after=lines[revisionDraft.index];
+          if(after!==revisionDraft.before){
+            peerBefore.textContent=revisionDraft.before;peerAfter.textContent=after;
+            peerRevision.hidden=false;peer.open=true;peerRevisionHeading.focus();
+            revisionDraft=null;
+          }else{
+            actionStatus.textContent='השורה שבחרתן לא השתנתה עדיין. אפשר לחדד אותה ולהציג את הכרטיס שוב.';
+          }
+        }
       });
       actionForm.addEventListener('input',function(){
         if(actionPreview.hidden)return;
         resetPeer();actionPreview.hidden=true; actionStatus.textContent='שיניתן את הכרטיס. אפשר להציג את הגרסה המעודכנת.';
       });
       actionForm.addEventListener('reset',function(){
-        resetPeer();actionPreview.hidden=true; actionStatus.textContent='הכרטיס נוקה.';
+        revisionDraft=null;resetPeer();actionPreview.hidden=true; actionStatus.textContent='הכרטיס נוקה.';
         actionFields.forEach(function(field){by(field[1]).textContent='';});
       });
     }

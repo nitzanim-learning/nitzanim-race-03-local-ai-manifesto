@@ -361,6 +361,7 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(lab.locator('#action-view-time')).toHaveText('ביום חמישי');
   await expect(lab.locator('#action-view-signal')).toHaveText('נשמע רעיון מכל אחת');
   const peer = lab.locator('#peer-read');
+  await expect(peer.locator('#peer-revision')).toBeHidden();
   await expect(peer).not.toHaveAttribute('open', '');
   await peer.locator(':scope > summary').click();
   const checks = peer.getByRole('checkbox');
@@ -370,6 +371,22 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await expect(peer.getByRole('status')).toContainText('נדע שזה הצליח');
   await peer.getByRole('button',{name:'חזרו לשורה שכדאי לחדד'}).click();
   await expect(lab.locator('#action-proof')).toBeFocused();
+  await lab.getByRole('button',{name:'הציגו את כרטיס הניסוי'}).click();
+  await expect(lab.getByRole('status').first()).toContainText('לא השתנתה עדיין');
+  await expect(peer.locator('#peer-revision')).toBeHidden();
+  await lab.locator('#action-proof').fill('כל אחת תציע לפחות רעיון אחד');
+  await lab.getByRole('button',{name:'הציגו את כרטיס הניסוי'}).click();
+  await expect(peer.locator('#peer-revision-heading')).toBeFocused();
+  await expect(peer.locator('#peer-revision-before')).toHaveText('נשמע רעיון מכל אחת');
+  await expect(peer.locator('#peer-revision-after')).toHaveText('כל אחת תציע לפחות רעיון אחד');
+  await expect(checks.first()).not.toBeChecked();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('כל אחת תציע לפחות רעיון אחד');
+  if(process.env.CAPTURE_REVISION){
+    await peer.locator('#peer-revision').evaluate(n=>n.scrollIntoView({block:'center'}));
+    await page.screenshot({path:`/downloads/manifesto-revision-${info.project.name}.png`,animations:'disabled'});
+  }
+  await checks.nth(0).check();
+  await checks.nth(1).check();
   await checks.nth(2).check();
   await peer.getByRole('button',{name:'הציעו את הצעד הבא'}).click();
   await expect(peer.getByRole('status')).toContainText('החליפו תפקידים');
@@ -386,6 +403,8 @@ test('V5 compares versions, restores them offline, offers a bonus, and skips tri
   await lab.locator('#action-when').fill('');
   await expect(lab.locator('#action-lab-preview')).toBeHidden();
   await expect(peer).toBeHidden();
+  await expect(peer.locator('#peer-revision-before')).toBeEmpty();
+  await expect(peer.locator('#peer-revision-after')).toBeEmpty();
   await lab.getByRole('button',{name:'נקו את הכרטיס'}).click();
   await expect(lab.locator('#action-do')).toHaveValue('');
   await axe(page); await layout(page);

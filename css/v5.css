@@ -109,6 +109,13 @@ html[data-demo] #staff-release {display:none;}
 #peer-read-form label {display:flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer;}
 #peer-read-result:not(:empty) {padding:.5rem .65rem;background:#efe8ff;border-radius:.55rem;}
 #peer-read input {width:1.2rem;height:1.2rem;accent-color:#5136a5;}
+#peer-revision:not([hidden]) {margin-block:.7rem;padding:.65rem;border-radius:.6rem;background:#efe8ff;}
+#peer-revision h4 {margin-block:0 .35rem;}
+#peer-revision dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem;margin-block:.4rem;}
+#peer-revision dl div {min-width:0;padding:.45rem;border-radius:.4rem;background:#faf6ff;}
+#peer-revision dt {font-weight:800;}
+#peer-revision dd {margin:0;overflow-wrap:anywhere;}
+#peer-revision p {margin-block:.45rem 0;}
 .proof .station-more {margin:0;border:0;border-radius:0;padding:0;}
 #desk-title,#builder-options {scroll-margin-block-start:1.2rem;}
 .section-head .v5-kicker,.reflection .v5-kicker {margin:0 0 .15rem;color:#543c89;}
