@@ -1,4 +1,4 @@
-const SHELL = 'nitzanim-race03-shell-v5-ux12';
+const SHELL = 'nitzanim-race03-shell-v5-ux13';
 // Intentionally not deleted with the shell; URLs include the pinned version.
 const RUNTIME = 'nitzanim-race03-model-runtime';
 const scope = new URL(self.registration.scope);

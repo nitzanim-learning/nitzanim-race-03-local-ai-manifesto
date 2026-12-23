@@ -53,10 +53,14 @@
   }
   dialog > .race-return-map { margin-block-start: .6rem; }
   @media print { .race-return-map { display: none; } }
+  .race-clock-finish { margin-block: .35rem .65rem; padding: .45rem .7rem; border: 1px solid currentColor; border-radius: .65rem; max-inline-size: 37rem; font-size: .88rem; }
+  .race-clock-finish a { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: .13em; }
+  .race-clock-finish[hidden], #race-timer[hidden] { display: none !important; }
 </style>
 </head><body>
-<header class="mast wrap"><button class="mark race-official-brand" id="staff-trigger" aria-describedby="staff-hint" aria-label="סמל מכבש ניצנים, גישת מדריכה בלחיצה ארוכה או עם Enter או רווח" type="button"><img src="./css/nitzanim-official.png" alt="" width="900" height="236"></button><span class="staff-hint" id="staff-hint">למדריכות: לחצו לחיצה ארוכה על הסמל</span><span class="brand">יום הנערה <i>×</i> ניצנים</span><span id="race-timer" class="race-timer" hidden>זמן מרוץ <b id="race-elapsed" dir="ltr"></b></span><span class="mast-note">תחנה 03 <b>/</b> מעבדת פרומפטים</span><button class="quiet sound" id="sound-toggle" type="button" aria-pressed="false" hidden>צלילים <span aria-hidden="true" id="sound-state">כבויים</span></button></header>
+<header class="mast wrap"><button class="mark race-official-brand" id="staff-trigger" aria-describedby="staff-hint" aria-label="סמל מכבש ניצנים, גישת מדריכה בלחיצה ארוכה או עם Enter או רווח" type="button"><img src="./css/nitzanim-official.png" alt="" width="900" height="236"></button><span class="staff-hint" id="staff-hint">למדריכות: לחצו לחיצה ארוכה על הסמל</span><span class="brand">יום הנערה <i>×</i> ניצנים</span><span id="race-timer" role="timer" class="race-timer" hidden>זמן מרוץ <b id="race-elapsed" dir="ltr"></b></span><span class="mast-note">תחנה 03 <b>/</b> מעבדת פרומפטים</span><button class="quiet sound" id="sound-toggle" type="button" aria-pressed="false" hidden>צלילים <span aria-hidden="true" id="sound-state">כבויים</span></button></header>
 <main class="wrap">
+<p class="race-clock-finish" id="race-local-finish" hidden><span id="race-local-finish-status" role="status"></span> <a href="https://nitzanim-learning.github.io/nitzanim-race-hub/scoreboard.html">לוח התוצאות</a></p>
 <section data-race-entry aria-label="כינוי הקבוצה והדירוג">
   <details>
     <summary data-race-entry-summary>התחלתן כאן? בחרו כינוי לפני המשימה</summary>
