@@ -218,7 +218,7 @@ test('registered nickname and permanent QR-map path stay available',async({page}
 
 test('only the new compact shell is in the build',async()=>{
   const sw=await readFile(new URL('../../sw.js',import.meta.url),'utf8');
-  expect(sw).toContain('design-lab-v2');
+  expect(sw).toContain('design-lab-v3');
   expect(sw).not.toMatch(/transformers|model-worker|race03-model-runtime/);
 });
 
@@ -257,6 +257,7 @@ test('optional four-unit round after pass is playable offline with no race side 
   await expect(page.locator('#next-station')).toBeVisible();
   await expect(page.locator('#bonus-round')).not.toHaveAttribute('open');
   await expect(page.locator('#bonus-cards button')).toHaveCount(0);
+  await expect(summary).toHaveText('אחרי המרוץ: אתגר רשות ב־4 יחידות');
   await expect(summary).toBeVisible();
   const stored=await state();
   await context.setOffline(true);
