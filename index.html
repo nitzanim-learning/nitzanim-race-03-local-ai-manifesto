@@ -38,7 +38,7 @@
     <div>
       <p class="eyebrow">תכנון · בדיקה · שינוי</p>
       <h1 id="title">מעבדת הפתרונות</h1>
-      <p class="intro">יש לכן חמש יחידות ציוד. תכננו עמדה לתערוכת בית הספר, ובדקו אם היא עובדת גם כשהתנאים משתנים.</p>
+      <p class="intro">תכננו עמדה לתערוכה ב־5 יחידות ציוד. בדקו אותה, ואז בדקו שוב בחדר החדש. שני סבבים קצרים, כ־<bdi dir="ltr">5–7</bdi> דקות.</p>
       <a class="primary" id="start-task" href="#planner-title">פתחו את לוח התכנון</a>
     </div>
     <svg aria-hidden="true" viewBox="0 0 270 168" class="blueprint" focusable="false"><path d="M18 18h234v132H18z" fill="#def4db" stroke="#145944" stroke-width="3"/><path d="M48 124V43h88m-43 0v81h132m-47 0V43h48" fill="none" stroke="#145944" stroke-width="3"/><path d="M34 138h53m19 0h113" stroke="#145944" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 9"/><path d="M107 64h53v40h-53z" fill="#ffc884" stroke="#145944" stroke-width="2"/><circle cx="52" cy="118" r="9" fill="#145944"/><path d="m218 55 6 10 12 3-8 9 1 12-11-5-11 5 1-12-8-9 12-3z" fill="#ffc884" stroke="#145944" stroke-width="2"/></svg>
@@ -49,8 +49,8 @@
   </details>
   <section class="panel planner" id="planner" hidden aria-labelledby="planner-title">
     <div class="number-title"><span class="stage-badge" id="stage-index">1 / 2</span><div><p class="eyebrow" id="stage-key">שלב 1 · מתכננות</p><h2 id="planner-title" tabindex="-1">בחרו ציוד לעמדה</h2></div></div>
-    <p id="planner-instructions">קראו את שלוש הדרישות, בחרו קלפים בסך של עד חמש יחידות ציוד ובדקו מה התכנית שלכן מכסה.</p>
-    <p class="twist" id="twist" hidden><strong>מעבירות את העמדה לחדר אחר:</strong> אסור להדביק סרט על רצפת החדר החדש. שלוש דרישות העמדה נשארות. אם התכנית שלכן לא השתמשה בסרט, אפשר לבדוק אותה שוב כמו שהיא.</p>
+    <p id="planner-instructions">בחרו קלפים עד 5 יחידות ובדקו שהקלפים מכסים את שלוש הדרישות.</p>
+    <p class="twist" id="twist" hidden><strong>חדר חדש:</strong> אסור להדביק סרט על הרצפה. אם לא בחרתן סרט, אפשר לבדוק שוב בלי להחליף קלפים.</p>
     <div class="requirements" aria-labelledby="need-title"><h3 id="need-title">מה העמדה צריכה?</h3><ul id="needs"></ul></div>
     <div class="budget" aria-label="תקציב ציוד"><p><strong id="budget-used">0 מתוך 5</strong> יחידות ציוד</p><span>היחידות משמשות רק לתכנון, לא לניקוד.</span></div>
     <div class="card-grid" id="cards" role="group" aria-label="בחירת קלפי ציוד"></div>
@@ -58,7 +58,7 @@
     <div class="check-result" id="review" hidden><p id="check-title" tabindex="-1" role="status"></p><ul id="review-list"></ul></div>
     <div id="stage-next" class="actions" hidden><button class="primary" id="next-stage" type="button">גלו מה השתנה</button></div>
     <div class="ready" id="ready" hidden>
-      <p>דברו בקצרה: מה השתנה בתכנית שלכן, או למה היא התאימה גם לחדר החדש?</p>
+      <p>במשפט אחד: מה שיניתֶן, או למה לא נדרש שינוי?</p>
       <button class="primary" id="finish-button" type="button">פתחו את קוד המעבר</button>
     </div>
     <details class="tips"><summary>רמז לצוות (רשות)</summary><p>בדקו צורך אחד בכל פעם. לפעמים קלף אחד מכסה שני צרכים, ואז אפשר לפנות יחידות לקלף אחר.</p></details>
@@ -69,8 +69,8 @@
     <p class="letter-hint">שמרו את האות הסודית לסוף: <strong aria-label="אות נסתרת: צ">צ</strong></p>
     <div class="actions"><a class="primary" id="next-station" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ ←</a><a href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a></div>
     <details class="tips bonus" id="bonus-round">
-      <summary>סבב רשות: התכנית ב־4 יחידות</summary>
-      <p>אפשר להמשיך למפה מיד. הקוד כבר פתוח. אם שעון המרוץ פועל, הוא ממשיך לספור.</p>
+      <summary>אחרי המרוץ: אתגר רשות ב־4 יחידות</summary>
+      <p>במרוץ ממשיכות למפה עכשיו. חזרו לכאן אחרי הסיום אם תרצו עוד אתגר. אם שעון המרוץ פועל, הוא ממשיך לספור.</p>
       <p class="bonus-brief">נשארתן בחדר בלי סרט על הרצפה, אבל יחידת ציוד אחת עברה לעמדה אחרת. שמרו על מעבר ברור, הסבר כתוב וחומרים בהישג יד, עד 4 יחידות.</p>
       <div id="bonus-board" hidden>
         <div class="budget"><p>ציוד שנבחר: <strong id="bonus-cost" dir="auto">0 מתוך 4</strong></p></div>
