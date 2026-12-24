@@ -293,3 +293,41 @@ test('optional four-unit round after pass is playable offline with no race side 
   expect(await state()).toEqual(stored);
   expect(posts).toEqual([]);
 });
+
+test('a single player can replay both checks and finish the bonus without recording race completion', async ({page},info)=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('nitzanim_v1_station03_complete','true');
+    localStorage.setItem('nitzanim_v1_station03_pass','1');
+    sessionStorage.setItem('nitzanim_v1_station03_design_lab',JSON.stringify({stage:1,cards:['guide']}));
+  });
+  await page.goto(base);
+  await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
+  await page.getByRole('link',{name:'בדיקה לבד במכשיר אחד'}).click();
+  await expect(page).toHaveURL(/\?solo=1$/);
+  await expect(page.locator('#solo-active')).toBeVisible();
+  await expect(page.locator('#stage-index')).toHaveText('1 / 2');
+  await expect(page.locator('#budget-used')).toHaveText('0 מתוך 5');
+  const state=()=>page.evaluate(()=>[localStorage.getItem('nitzanim_v1_station03_complete'),localStorage.getItem('nitzanim_v1_station03_pass'),localStorage.getItem('nitzanim_v1_start_time'),sessionStorage.getItem('nitzanim_v1_station03_design_lab')]);
+  const before=await state();
+  await select(page,'table','sign');
+  await page.locator('#check').click();
+  await advance(page);
+  await page.locator('#check').click();
+  await page.locator('#finish-button').click();
+  await expect(page.locator('#pass-title')).toBeFocused();
+  await expect(page.locator('#pass-title')).toHaveText('בדיקת המעבדה הושלמה');
+  await expect(page.locator('#pass-code')).toBeHidden();
+  await expect(page.locator('.letter-hint')).toBeHidden();
+  await page.locator('#bonus-round summary').click();
+  for(const id of ['table','cards','arrow']) await page.locator(`[data-bonus-card="${id}"]`).click();
+  await page.locator('#bonus-check').click();
+  await expect(page.locator('#bonus-result')).toContainText('עובד!');
+  if(process.env.SOLO_CAPTURE) {
+    await page.locator('#pass-title').evaluate(node=>node.scrollIntoView({block:'start'}));
+    await page.screenshot({path:`/downloads/station03-solo-${info.project.name}.png`,animations:'disabled'});
+  }
+  expect(await state()).toEqual(before);
+  expect(posts).toEqual([]);
+  await page.getByRole('link',{name:'חזרה למסלול הקבוצתי'}).click();
+  await expect(page.locator('#pass-code')).toHaveText('NIZ-3R6');
+});
