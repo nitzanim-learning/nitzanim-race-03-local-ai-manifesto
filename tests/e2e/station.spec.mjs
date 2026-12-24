@@ -218,7 +218,7 @@ test('registered nickname and permanent QR-map path stay available',async({page}
 
 test('only the new compact shell is in the build',async()=>{
   const sw=await readFile(new URL('../../sw.js',import.meta.url),'utf8');
-  expect(sw).toContain('design-lab-v3');
+  expect(sw).toContain('design-lab-v4');
   expect(sw).not.toMatch(/transformers|model-worker|race03-model-runtime/);
 });
 
