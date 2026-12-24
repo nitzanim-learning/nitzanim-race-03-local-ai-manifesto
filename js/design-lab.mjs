@@ -2,6 +2,13 @@ import { budget, cards, needs, checkPlan, bonusBudget, bonusCards, checkBonus } 
 
 const by = id => document.getElementById(id);
 const game = by('planner');
+const solo = new URLSearchParams(location.search).get('solo') === '1';
+if (solo) {
+  by('solo-entry').hidden = true;
+  by('solo-active').hidden = false;
+  document.querySelector('[data-race-entry]').hidden = true;
+  by('finish-button').textContent = 'סיום הבדיקה';
+}
 const prefix = 'nitzanim_v1_';
 const doneKey = 'station03_complete';
 const passKey = 'station03_pass';
@@ -23,12 +30,13 @@ const data = {"table": "https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_pr
 function restoreDraft() {
   try {
     const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
-    if (!draft || ![0, 1].includes(draft.stage) || !Array.isArray(draft.cards)) return;
+    if (solo || !draft || ![0, 1].includes(draft.stage) || !Array.isArray(draft.cards)) return;
     currentRound = draft.stage;
     picked = cards.filter(card => draft.cards.includes(card.id)).map(card => card.id);
   } catch { /* Optional session draft. */ }
 }
 function rememberDraft() {
+  if (solo) return;
   try { sessionStorage.setItem(draftKey, JSON.stringify({stage:currentRound,cards:picked})); } catch { /* Can still play. */ }
 }
 function clearReview() {
@@ -129,14 +137,24 @@ function repaintRace() {
 function showPass(focus) {
   game.hidden = true;
   by('pass').hidden = false;
-  by('pass-code').textContent = 'NIZ-3R6';
   by('start-task').href = '#pass-title';
-  by('start-task').textContent = 'לקוד המעבר';
+  if (solo) {
+    by('pass-eyebrow').textContent = 'תחנה 03 · בדיקה לבד';
+    by('pass-title').textContent = 'בדיקת המעבדה הושלמה';
+    by('pass-explain').textContent = 'שני החדרים נבדקו. לא נרשמה תוצאה ולא ניתן קוד מעבר.';
+    by('pass-code').hidden = true;
+    by('pass').querySelector('.letter-hint').hidden = true;
+    by('start-task').textContent = 'לסיום הבדיקה';
+  } else {
+    by('pass-code').textContent = 'NIZ-3R6';
+    by('start-task').textContent = 'לקוד המעבר';
+  }
   if (focus) by('pass-title').focus();
 }
 function finish() {
   if (pending) return;
   pending = true;
+  if (solo) { doneHere = true; showPass(true); return; }
   const commit = () => {
     const first = !isDone() && !doneHere;
     const saved = write(doneKey,'true');
@@ -156,12 +174,13 @@ function finish() {
 by('finish-button').addEventListener('click', () => {
   if (currentRound === 1 && (lastPlan?.ok || assisted) && !by('ready').hidden) finish();
 });
-if (isDone()) showPass(false);
+const restored = () => !solo && isDone();
+if (restored()) showPass(false);
 const sync = () => { repaintRace(); by('offline-status').hidden = navigator.onLine; };
 for (const event of ['online','offline','storage','pageshow','race:registration','race:station-complete']) window.addEventListener(event, sync);
-window.addEventListener('storage', event => { if ((event.key === null || event.key === prefix+doneKey) && isDone()) showPass(false); });
+window.addEventListener('storage', event => { if ((event.key === null || event.key === prefix+doneKey) && restored()) showPass(false); });
 sync(); setInterval(repaintRace, 1000);
-by('start-task').addEventListener('click', () => by(isDone() || doneHere ? 'pass-title' : 'planner-title').focus());
+by('start-task').addEventListener('click', () => by(restored() || doneHere ? 'pass-title' : 'planner-title').focus());
 by('print-paper').addEventListener('click', () => window.print());
 
 const staff = by('staff'), staffButton = by('staff-trigger'), pin = by('staff-pin');
