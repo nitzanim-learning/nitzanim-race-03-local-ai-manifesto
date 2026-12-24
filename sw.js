@@ -1,5 +1,5 @@
 const PREFIX = 'nitzanim-race03-shell-';
-const SHELL = `${PREFIX}design-lab-v2`;
+const SHELL = `${PREFIX}design-lab-v4`;
 const root = new URL(self.registration.scope);
 const entry = new URL('index.html',root).href;
 const assets = new Set(['./','index.html','css/design-lab.css','css/race-free-entry.css','css/race-assist.css','css/nitzanim-official.png','css/nitzi-v5.svg','css/secular-one-he.woff2','js/design-rules.mjs','js/design-lab.mjs','js/race-free-entry.js','js/race-assist.js'].map(file=>new URL(file,root).href));
