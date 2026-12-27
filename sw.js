@@ -1,8 +1,8 @@
 const PREFIX = 'nitzanim-race03-shell-';
-const SHELL = `${PREFIX}design-lab-v4`;
+const SHELL = `${PREFIX}design-lab-v5`;
 const root = new URL(self.registration.scope);
 const entry = new URL('index.html',root).href;
-const assets = new Set(['./','index.html','css/design-lab.css','css/race-free-entry.css','css/race-assist.css','css/nitzanim-official.png','css/nitzi-v5.svg','css/secular-one-he.woff2','js/design-rules.mjs','js/design-lab.mjs','js/race-free-entry.js','js/race-assist.js'].map(file=>new URL(file,root).href));
+const assets = new Set(['./','index.html','css/design-lab.css','css/race-free-entry.css','css/race-assist.css','css/nitzanim-official.webp','css/nitzi-v5.svg','css/secular-one-he.woff2','js/design-rules.mjs','js/design-lab.mjs','js/race-free-entry.js','js/race-assist.js'].map(file=>new URL(file,root).href));
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...assets].map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==SHELL).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch', event => {
